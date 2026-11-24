@@ -273,7 +273,7 @@ internal void help()
 }
 
 
-internal void handle_module_if_possible()
+internal void handle_module_if_possible(Arena *arena, String8 source_path, ModuleList *modules)
 {
 	// NOTE: handle the target module, when not doing a directory scan this is usefull because we chase imports and the first import we handle is the target.
 	// and after wards we get the rest
@@ -312,30 +312,6 @@ internal void handle_module_if_possible()
 		}
 	}
 }
-
-internal Module *get_next_and_make_module(Arena *arena)
-{
-	
-	
-	// get the next argument
-	if(++index < 9) argument = str8(argv[++index]);
-	else
-	{
-		Log("no file passed to %s!", argument);
-		help();
-		return 1;
-	}
-	// using the str8 function here because i dont know the env could return somehting weird or something
-	if(!str8_is_empty(&argument))
-	{
-		Module *module = make_module(arena, argument, str8_zero());
-		modules_push_new(modules, module);
-	}
-	
-	
-	
-}
-
 
 //- ENTRYPOINT
 
@@ -407,22 +383,6 @@ ENTRYPOINT(argc, argv)
     }
 	
     
-    {
-		String8List *files = PushStructZero(arena, String8List);
-		files = OpenDir(arena, &source_path);
-		FOR_STR8_NODE(files, file_node)
-		{
-			// NOTE: no need to check if the file "exists" thats only needed when importing modules
-			String8 extension = str8_get_file_extension(file_node->value);
-			if(str8_is_match(str8(".jr"), extension))
-			{
-				Module *new_module = PushStructZero(arena, Module);
-				new_module->file_name = file_node->value;
-				modules_push_new(modules, new_module);
-			}
-		}
-    }
-	
 	String8 dir = strip_file_name_from_path(arena, str8(argv[0]));
 	
 	// handle target module first before the rest
