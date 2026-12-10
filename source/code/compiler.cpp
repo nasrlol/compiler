@@ -28,12 +28,12 @@ internal Module *make_module(Arena *arena, String8 name, String8 file_owner)
 	
 	if(file_owner.size != 0)
 	{
-		str8_copy(&new_module->file_owner->file_name, &file_owner);
+		str8_copy(&new_module->owner->file_name, &file_owner);
 	}
 	
 	if(file_owner.size != 0)
 	{
-		str8_copy(&new_module->file_owner->file_name, &name);
+		str8_copy(&new_module->owner->file_name, &name);
 	}
 	
 	return new_module;
@@ -71,17 +71,12 @@ internal b32 detect_import_cycle_in_modules(ModuleList *modules) {
     return false;
 }
 
-internal String8 consume_param(Arena *arena, String8 argument, u8 *delimiter)
+internal String8 consume_param(Arena *arena, String8 argument, String8 delimiter)
 {
-    String8 result = PushString8(arena, argument.size);
-    u64 equal_position = 0;
-    b32 found_equal_sign = str8_find_needle(&argument, 0, delimiter, &equal_position);
-    if(found_equal_sign) result = str8_chop_left(argument, equal_position + 1);
-    else {
-		Log("wrong compiler param");
-		return str8_zero();
-    }
-    return result;
+	u64 position = 0;
+	if(!str8_find(&argument, 0, delimiter, &position)) return str8_zero();
+	
+    return str8_chop_left(argument, position + delimiter.size);
 }
 
 internal b32 proc_table_contains_entrypoint(TokenList *list)
@@ -103,7 +98,7 @@ internal b32 proc_table_contains_entrypoint(TokenList *list)
 
 internal String8List *handle_directives(Arena *arena, String8 buffer, String8 directive_marker, String8 directive_keyword)
 {
-    Assert(buffer.size);
+    AssertLog(buffer.size, "the buffer was empty");
     String8List *directive_values = PushStructZero(arena, String8List);
 	
 	
@@ -213,8 +208,12 @@ internal b32 handle_imports(Arena *arena, String8 buffer, String8List *out)
 {
     String8 directive_marker        = str8("#");
     String8 directive_keyword       = str8("import");
-	String8List *result = handle_directives(arena, buffer,  directive_marker, directive_keyword);
-	if(result->count != 0) return false;
+	String8List *result             = handle_directives(arena, buffer,  directive_marker, directive_keyword);
+	if(result->count != 0)
+	{
+		return false;
+	}
+	
 	out = result;
 	return true;
 }
@@ -266,54 +265,47 @@ internal void help()
 		"  help [--source=<file>] [--include=<directory>] [--output=<file>]\n"
 		"\n"
 		"Options:\n"
-		"  --source    Specify the source file (e.g. example.jr).\n"
-		"  --include   Include a directory and recursively compile its source files.\n"
-		"  --output    Specify the output executable (e.g. example.exe).\n"
+		"  --source=<file>          Specify the source file (e.g. example.jr).\n"
+		"  --include=<directory>    Include a directory and recursively compile its source files.\n"
+		"  --output=<file>          Specify the output executable (e.g. example.exe).\n"
 		);
 }
 
+internal String8 get_directory_from_path(String8 path)
+{
+	u64 position = 0;
+	b32 found    = false;
+	do
+	{
+		found  = str8_find(&path, position, str8("/"), &position);
+	}
+	while (found && position < path.size);
+	while (false);
+	
+	String8 result = str8_chop_right(path, position);
+	return result;
+}
 
-internal void handle_module_if_possible(Arena *arena, String8 source_path, ModuleList *modules)
+internal Module *handle_module_if_possible(Arena *arena, String8 source_path)
 {
 	// NOTE: handle the target module, when not doing a directory scan this is usefull because we chase imports and the first import we handle is the target.
 	// and after wards we get the rest
-	if(source_path.size != 0)
-	{
-		Module *new_module = PushStruct(arena, Module);
-		String8 module_name = str8_chop_left(source_path, (source_path.size + 1));
-		new_module->file_name = PushString8(arena, module_name.size);
-		new_module->file_name.size = 0;
-		str8_copy(&new_module->file_name, &module_name);
-		
-		// NOTE: we have no owner because we are target
-		new_module->file_owner = &nil_module;
-		
-		// NOTE: this is bassically this the only differenece is that we push it here as the target module instead of the root module `modules_push_new(modules, new_module)`
-		// and also assign the root module obviously or else we could be tripping over our selves
-		{
-			
-			new_module->next = &nil_module;
-			new_module->prev = &nil_module;
-			
-			// this shoulld always be the case when we arrive here
-			if(is_nil_module(modules->target_module) && is_nil_module(modules->root))
-			{
-				modules->target_module = new_module;
-				modules->root          = modules->target_module;
-			}
-			else
-			{
-				new_module->prev       = modules->current;
-				modules->current->next = new_module;
-			}
-			
-			modules->current = new_module;
-			modules->count++;
-		}
-	}
+	if(source_path.size == 0) return &nil_module;
+	
+	Module *module         = PushStructZero(arena, Module);
+	module->directory      = get_directory_from_path(source_path);
+	module->file_name      = str8_chop_left(source_path, module->directory.size);
+	module->owner          = &nil_module;
+	return module;
+	
 }
 
-//- ENTRYPOINT
+internal b32 module_list_contains(ModuleList *modules, String8 file_name)
+{
+    for(Module *m = modules->root; !is_nil_module(m); m = m->next)
+        if(str8_is_match(m->file_name, file_name)) return true;
+    return false;
+}
 
 ENTRYPOINT(argc, argv)
 {
@@ -359,7 +351,7 @@ ENTRYPOINT(argc, argv)
 				}
 				else if(str8_starts_with(argument, str8("--source")))
 				{
-					source_path = consume_param(scratch.arena, argument, (u8 *)'=');
+					source_path = consume_param(arena, argument, str8("="));
 				}
 				else if(str8_starts_with(argument, str8("--output")) || str8_starts_with(argument, str8("-o")))
 				{
@@ -382,6 +374,16 @@ ENTRYPOINT(argc, argv)
         }
     }
 	
+	//- handle target module
+	{
+		Module *module = handle_module_if_possible(arena, source_path);
+		if(module != &nil_module)
+		{
+			modules_push_new(modules, module);
+			modules->target_module = module;
+		}
+	}
+	
     
 	String8 dir = strip_file_name_from_path(arena, str8(argv[0]));
 	
@@ -392,57 +394,33 @@ ENTRYPOINT(argc, argv)
 	}
 	
 	String8List *imported_file_names = PushStructZero(arena, String8List);
-	do {
-		b32 found_one = true;
-		while(found_one)
-		{
-			String8 path = build_path(arena, dir, ,false);
-			String8 buffer = FileLoad(arena, path);
-			String8List* out = PushStructZero(arena, String8List);
-			found_one = handle_imports(arena, buffer, out);
-			if(!found_one) break;
-			str8_concat_list(total_list, out);
-		}
-		
-		
-		//-
-		b32 import_cycle_found = detect_import_cycle_in_modules(modules);
-		Assert(import_cycle_found);
-		
-		
-		if(imported_file_names->count == 0) break;
-		FOR_STR8_NODE(imported_file_names, file)
-		{
-			file = PushStructZero(arena, String8Node);
-			Module *new_module = PushStruct(arena, Module);
-			String8 path = build_path(arena, dir, file->value, false);
-			b32 file_exists = FileExists(arena, path);
-			Assert(file_exists);
-			new_module->file_name = file->value;
-			modules_push_new(modules, new_module);
-		}
-	} while(imported_file_names->count != 0);
 	
-	FOR_STR8_NODE(total_list, current)
+	for(Module *module = modules->root; !is_nil_module(module); module = module->next)
 	{
-		Module *new_module = PushStructZero(arena, Module);
-		new_module->file_name = current->value;
+		String8 path   = build_path(arena, dir, module->file_name, false);
+		module->buffer = FileLoad(arena, path);
 		
-		// buffer modifications
+		module->buffer = str8_cut_match(arena, module->buffer, str8("//"), str8("\n"));
+		module->buffer = str8_cut_match(arena, module->buffer, str8("/*"), str8("*/"));
+		
+		String8List *imports = PushStructZero(arena, String8List);
+		if(!handle_imports(arena, module->buffer, imports))
 		{
-			module->buffer = FileLoad(arena, path);
-			module->buffer = metaprogram(module->buffer);
-			module->buffer = str8_cut_match(arena,  module->buffer,  str8("//"),  str8("\n"));
-			module->buffer = str8_cut_match(arena,  module->buffer,  str8 ("/*"),  str8("*/"));
+			FOR_STR8_NODE(imports, import)
+			{
+				if(module_list_contains(modules, import->value)) continue;
+				Module *new_module     = PushStructZero(arena, Module);
+				new_module->file_name  = import->value;
+				new_module->owner = module;
+				modules_push_new(modules, new_module);
+			}
 		}
-		
-		modules_push_new(list, new_module);
 	}
 	
 	
-	u64 count                    = modules->count;
-	Thread *module_threads       = PushArrayZero(arena, Thread, count);
-	LexArg *args                 = PushArrayZero(arena, LexArg, count);
+	u64    count           = modules->count;
+	Thread *module_threads = PushArrayZero(arena, Thread, count);
+	LexArg *args           = PushArrayZero(arena, LexArg, count);
 	
 	u64 thread_idx = 0;
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)

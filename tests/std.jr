@@ -5,8 +5,8 @@ print(buffer: string) {
 struct vec {
 	
 	x: int;
-		y: int;
-		
+	y: int;
+	
 }
 
 calculate_vector_length(vector: vec): f32 {
@@ -17,13 +17,13 @@ calculate_vector_length(vector: vec): f32 {
 	
 	while true {
 		vec.x += 1;
-			vec.y += 1;
+		vec.y += 1;
 	}
 	
 	
 	print(vec.x);
-		print(vec.y);
-		
+	print(vec.y);
+	
 }
 
 

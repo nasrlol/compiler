@@ -57,7 +57,6 @@ type_view:
   type: "Arena *"
   expr: "rows($, current_position,  capacity, previous, base_position)"
 }
-theme: "VS (Light)"
 watch_pin:
 {
   expression: import_offset
@@ -68,3 +67,6 @@ watch_pin:
   expression: substring
   source_location: "source/code/compiler.cpp:130:1"
 }
+type_view
+type_view
+theme: nasr
