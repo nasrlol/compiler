@@ -1,3 +1,4 @@
+#define THREADING
 #include "base/base_include.h"
 #include "lexer.h"
 #include "compiler.h"
@@ -123,7 +124,8 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 			ScratchArena scratch   = scratch_start(arena);
 			String8 word_cursor    = PushString8(scratch.arena, buffer.size);
 			str8_copy(&word_cursor, &buffer);
-			for(u32 char_index = 0; (!reached_delimiter) && (char_index < word_cursor.size); ++char_index, word_length = char_index) {
+			for(u32 char_index = 0; (!reached_delimiter) && (char_index < word_cursor.size); ++char_index, word_length = char_index)
+			{
 				word_cursor.data += 1;
 				reached_delimiter = str8_is_any_match(word_cursor, word_delimiter);
 			}
@@ -189,7 +191,7 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 			while(cstring_is_whitespace(*buffer.data)) { buffer = str8_chop_left(buffer, 1); }
 			String8Node *directive_value_node = PushStruct(arena, String8Node);
 			*directive_value_node = ToString8Node(directive_value);
-			str8_list_push_node(directive_values, directive_value_node);
+			Assert(str8_list_push_node(directive_values, directive_value_node));
 		}
 		else if(str8_is_empty(&directive_word))
 		{
@@ -257,8 +259,7 @@ internal String8 strip_file_name_from_path(Arena *arena, String8 path)
 
 internal void help()
 {
-	Log(
-		"No parameters passed. The compiler will search for the entry point "
+	Log("No parameters passed. The compiler will search for the entry point "
 		"and use it as the compilation target.\n"
 		"\n"
 		"Usage:\n"
@@ -275,14 +276,15 @@ internal String8 get_directory_from_path(String8 path)
 {
 	u64 position = 0;
 	b32 found    = false;
-	do
-	{
+	do {
 		found  = str8_find(&path, position, str8("/"), &position);
-	}
-	while (found && position < path.size);
-	while (false);
+	} while (found && position < path.size);
 	
-	String8 result = str8_chop_right(path, position);
+	String8 result;
+	
+	if(position == 0) result = str8_zero();
+	else  result = str8_chop_right(path, position);
+	
 	return result;
 }
 
@@ -293,8 +295,10 @@ internal Module *handle_module_if_possible(Arena *arena, String8 source_path)
 	if(source_path.size == 0) return &nil_module;
 	
 	Module *module         = PushStructZero(arena, Module);
+	
 	module->directory      = get_directory_from_path(source_path);
 	module->file_name      = str8_chop_left(source_path, module->directory.size);
+	
 	module->owner          = &nil_module;
 	return module;
 	
@@ -404,7 +408,8 @@ ENTRYPOINT(argc, argv)
 		module->buffer = str8_cut_match(arena, module->buffer, str8("/*"), str8("*/"));
 		
 		String8List *imports = PushStructZero(arena, String8List);
-		if(!handle_imports(arena, module->buffer, imports))
+		b32 found_imports = handle_imports(arena, module->buffer, imports);
+		if(found_imports)
 		{
 			FOR_STR8_NODE(imports, import)
 			{
@@ -434,7 +439,7 @@ ENTRYPOINT(argc, argv)
 	
 	
 	thread_idx = 0;
-	for(Module *module = modules->root; !is_nil_module(module->next); module = module->next, ++thread_idx)
+	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
 	{
 		b32 ok = thread_join(module_threads[thread_idx]);
 		Assert(ok);
@@ -442,6 +447,7 @@ ENTRYPOINT(argc, argv)
 		
 #ifdef THREADING
 		module->token_list = lexer_tokenize(arena, module->buffer);
+		
 #endif
 	}
 	
