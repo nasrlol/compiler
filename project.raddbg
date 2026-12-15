@@ -37,26 +37,6 @@ target:
   enabled: 1
   arguments: "--source=main.jr"
 }
-type_view:
-{
-  type: String8
-  expr: " array(data, size)"
-}
-type_view:
-{
-  type: String8Node
-  expr: value
-}
-type_view:
-{
-  type: Arena
-  expr: "rows($, current_position,  capacity, previous, base_position)"
-}
-type_view:
-{
-  type: "Arena *"
-  expr: "rows($, current_position,  capacity, previous, base_position)"
-}
 watch_pin:
 {
   expression: import_offset
@@ -67,6 +47,124 @@ watch_pin:
   expression: substring
   source_location: "source/code/compiler.cpp:130:1"
 }
-type_view
-type_view
+type_view:
+{
+  type: String8
+  expr: "array(data, size)"
+}
+type_view:
+{
+  type: String16
+  expr: "array(data, size)"
+}
+type_view:
+{
+  type: String32
+  expr: "array(data, size)"
+}
+type_view:
+{
+  type: String8Node
+  expr: value
+}
+type_view:
+{
+  type: String16Node
+  expr: string
+}
+type_view:
+{
+  type: String32Node
+  expr: value
+}
+type_view:
+{
+  type: String8List
+  expr: "list(first, next)"
+}
+type_view:
+{
+  type: String16List
+  expr: "list(first, next)"
+}
+type_view:
+{
+  type: String32List
+  expr: "list(first, next)"
+}
+type_view:
+{
+  type: String8Array
+  expr: "array(array, index)"
+}
+type_view:
+{
+  type: String16Array
+  expr: "array(array, index)"
+}
+type_view:
+{
+  type: String32Array
+  expr: "array(array, index)"
+}
+type_view:
+{
+  type: Token
+  expr: "rows($, type, keyword, value, line)"
+}
+type_view:
+{
+  type: TokenNode
+  expr: "rows($, token, buffer_index)"
+}
+type_view:
+{
+  type: TokenList
+  expr: "list(first, next)"
+}
+type_view:
+{
+  type: LexArg
+  expr: "rows($, buffer, result)"
+}
+type_view:
+{
+  type: Module
+  expr: "rows($, file_name, directory, owner, token_list)"
+}
+type_view:
+{
+  type: ModuleList
+  expr: "list(root, next)"
+}
+type_view:
+{
+  type: AstNode
+  expr: "rows($, type, first, next, parent)"
+}
+type_view:
+{
+  type: Ast
+  expr: "rows($, root, current, symbols)"
+}
+type_view:
+{
+  type: Arena
+  expr: "rows($, current_position, capacity, block_position, current, previous, base_position)"
+}
+type_view:
+{
+  type: ScratchArena
+  expr: "rows($, arena, start_position)"
+}
+type_view:
+{
+  type: MemStack
+  expr: "rows($, current_offset, capacity, base_position)"
+}
+type_view:
+{
+  type: Directory
+  expr: file_names
+}
 theme: nasr

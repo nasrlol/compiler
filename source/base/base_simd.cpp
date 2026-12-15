@@ -3,15 +3,10 @@ typedef __u128 __u128;
 #if ARCH_ARM
 #include <arm_neon.h>
 
-
 #define u8x16 uint8x16_t
 
-#define CheckSIMDNeon() do { CheckFPAdvSIMDEnabled64(); } while(0);
-internal void neon_compare_u8(u8 *a,u8 *b) {
-	
-	// TODO: ...
-	
-}
+#define CheckNeon() do { CheckFPAdvSIMDEnabled64(); } while(0);
+internal void neon_compare_u8(u8 *a,u8 *b) { }
 
 #elif ARCH_X86 || ARCH_x86_64
 

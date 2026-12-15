@@ -1,13 +1,13 @@
-#define THREADING
 #include "base/base_include.h"
+
 #include "lexer.h"
 #include "compiler.h"
 #include "messages.h"
 #include "parse_table.h"
 #include "parser.h"
+
 #include "lexer.cpp"
 #include "parser.cpp"
-#include "base/base_raddbg.h"
 
 template <typename T>
 internal T *peek_forward_rec(T *node, s32 steps) {
@@ -21,21 +21,25 @@ internal b32 is_nil_module(Module *module) {
 }
 
 
-internal Module *make_module(Arena *arena, String8 name, String8 file_owner)
+internal Module *make_module(Arena *arena, String8 name, Module *owner)
 {
 	Module *new_module = PushStructZero(arena, Module);
 	new_module->next   = &nil_module;
 	new_module->prev   = &nil_module;
+	new_module->owner  = owner;
 	
-	if(file_owner.size != 0)
+	if(is_nil_module(owner))
 	{
-		str8_copy(&new_module->owner->file_name, &file_owner);
+		new_module->owner = &nil_module;
+	}
+	else if(owner->file_name.size != 0)
+	{
+		str8_copy(&new_module->owner->file_name, &owner->file_name);
 	}
 	
-	if(file_owner.size != 0)
-	{
-		str8_copy(&new_module->owner->file_name, &name);
-	}
+	
+	if(owner->file_name.size != 0) str8_copy(&new_module->owner->file_name, &owner->file_name);
+	if(name.size       != 0) str8_copy(&new_module->file_name, &name);
 	
 	return new_module;
 }
@@ -208,9 +212,9 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 // dumb wrapper
 internal b32 handle_imports(Arena *arena, String8 buffer, String8List *out)
 {
-    String8 directive_marker        = str8("#");
-    String8 directive_keyword       = str8("import");
-	String8List *result             = handle_directives(arena, buffer,  directive_marker, directive_keyword);
+    String8 directive_marker = str8("#");
+    String8 directive_keyword = str8("import");
+	String8List *result = handle_directives(arena, buffer,  directive_marker, directive_keyword);
 	if(result->count != 0)
 	{
 		return false;
@@ -274,18 +278,9 @@ internal void help()
 
 internal String8 get_directory_from_path(String8 path)
 {
-	u64 position = 0;
-	b32 found    = false;
-	do {
-		found  = str8_find(&path, position, str8("/"), &position);
-	} while (found && position < path.size);
-	
-	String8 result;
-	
-	if(position == 0) result = str8_zero();
-	else  result = str8_chop_right(path, position);
-	
-	return result;
+	u64 slash = 0;
+	if(!str8_find_last(&path, str8("/"), &slash)) return str8_zero();
+	return str8_chop_right(path, path.size - (slash + 1));
 }
 
 internal Module *handle_module_if_possible(Arena *arena, String8 source_path)
@@ -339,6 +334,7 @@ ENTRYPOINT(argc, argv)
 				if(str8_starts_with(argument, str8("--include")) || str8_starts_with(argument, str8("-i")))
 				{
 					// get the next argument
+					// TODO: i forgot why i had put 9 here
 					if(++index < 9) argument = str8(argv[++index]);
 					else
 					{
@@ -349,7 +345,7 @@ ENTRYPOINT(argc, argv)
 					// using the str8 function here because i dont know the env could return somehting weird or something
 					if(!str8_is_empty(&argument))
 					{
-						Module *module = make_module(arena, argument, str8_zero());
+						Module *module = make_module(arena, argument, &nil_module);
 						modules_push_new(modules, module);
 					}
 				}
@@ -365,14 +361,24 @@ ENTRYPOINT(argc, argv)
 			}
 			else if(str8_is_match(str8_get_file_extension(argument), str8("jr")))
 			{
+				source_path = argument;
+				Assert(source_path.size != 0);
+#if 0 // pretty sure we dont care about this because we handle this later
 				Module *module = make_module(arena, argument, str8_zero());
 				modules_push_new(modules, module);
+#endif
 			}
 			else
 			{
-				Log("%s not recognized", argument);
-				help();
-				return 1;
+				
+				Log("okay we are smart");
+				source_path = consume_param(arena, argument, str8("="));
+				if(source_path.size == 0 || !FileExists(arena, source_path))
+				{
+					Log("%s not recognized", argument);
+					help();
+					return 1;
+				}
 			}
 			
         }
@@ -422,7 +428,6 @@ ENTRYPOINT(argc, argv)
 		}
 	}
 	
-	
 	u64    count           = modules->count;
 	Thread *module_threads = PushArrayZero(arena, Thread, count);
 	LexArg *args           = PushArrayZero(arena, LexArg, count);
@@ -431,12 +436,11 @@ ENTRYPOINT(argc, argv)
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
 	{
 		Assert(args);
-		args[thread_idx].arena     = ArenaCreate(MiB(64));
+		args[thread_idx].arena     = scratch_start(arena);
 		args[thread_idx].buffer    = module->buffer;
 		args[thread_idx].result    = PushStructZero(arena, TokenList);
 		module_threads[thread_idx] = thread_launch(arena, mt_lexer_tokenize,  &args[thread_idx]);
 	}
-	
 	
 	thread_idx = 0;
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
@@ -444,11 +448,6 @@ ENTRYPOINT(argc, argv)
 		b32 ok = thread_join(module_threads[thread_idx]);
 		Assert(ok);
 		module->token_list = args[thread_idx].result;
-		
-#ifdef THREADING
-		module->token_list = lexer_tokenize(arena, module->buffer);
-		
-#endif
 	}
 	
 	return 0;

@@ -122,7 +122,7 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer);
 internal void mt_lexer_tokenize(void *raw)
 {
 	LexArg *arg  = (LexArg *)raw;
-	arg->result = lexer_tokenize(arg->arena, arg->buffer);
+	arg->result = lexer_tokenize(arg->arena.arena, arg->buffer);
 }
 
 internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
@@ -138,8 +138,10 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 	while(local_buffer.size != 0)
 	{
 		u8 current_character = local_buffer.data[0];
+		
 		b32 is_newline       = cstring_is_newline(current_character);
 		b32 is_whitespace    = cstring_is_whitespace(current_character);
+		
 		if(is_newline || is_whitespace)
 		{
 			if(is_newline)
@@ -151,7 +153,8 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 		}
 		
 		String8 lexeme = lexer_parse_expression(arena, local_buffer);
-		// make token node
+		
+		//- make token node
 		{
 			TokenNode *node = PushStructZero(arena, TokenNode);
 			node->token = PushStructZero(arena, Token);
@@ -169,8 +172,16 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 		}
 		
 		u64 chop_size = 0;
-		if(lexeme.size == 0) chop_size = 1;
-		else chop_size = lexeme.size;
+		
+		if(lexeme.size == 0)
+		{
+			chop_size = 1;
+		}
+		else
+		{
+			chop_size = lexeme.size;
+		}
+		
 		local_buffer = str8_chop_left(local_buffer, chop_size);
 		
 	}

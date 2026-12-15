@@ -36,7 +36,9 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 	stack = ArenaToStack(arena, MiB(10));
 	
 	for(TokenNode *token_node = list->current; !is_token_node_nil(token_node); token_node = token_node->next) {
+		
 		AstNode *new_node = StackPushStruct(stack, AstNode);
+		
 		// TODO: cleanup after scan
 		if(!new_node) {
 			// NOTE: this doesn't need to be part of the compiler output because it should never fail

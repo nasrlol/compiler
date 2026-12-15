@@ -125,9 +125,9 @@ ReadOnly global_variable String8 operators[] = {
 typedef struct LexArg LexArg;
 struct LexArg
 {
-	Arena     *arena;
-	String8   buffer;
-	TokenList *result;
+	ScratchArena  arena;
+	String8       buffer;
+	TokenList     *result;
 };
 
 

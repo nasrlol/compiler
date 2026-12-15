@@ -142,6 +142,7 @@ internal b32 str8_is_match(String8 a, String8 b)
 		return true;
 	}
 	
+	
 	return (b32)(memcmp(a.data, b.data, b.size) == 0);
 }
 
@@ -480,9 +481,10 @@ internal String8 str8_ends_with(String8 buffer, String8 affix)
 internal String8 str8_get_file_extension(String8 buffer)
 {
 	u64 dot   = 0;
-	b32 found = str8_find(&buffer, 0, str8("."), &dot);
+	b32 found = str8_find_last(&buffer, str8("."), &dot);
 	if(found) {
-		return str8_chop_left(buffer, dot);
+		String8 result = str8_chop_left(buffer, dot + 1); // remove the dot because str8_find gives the index not the index of the position after it
+		return result;
 	} else {
 		return str8_zero();
 	}
