@@ -1,11 +1,11 @@
-#ifndef MESSAGES_H
-#define MESSAGES_H
+#ifndef FAJR_MESSAGES_H
+#define FAJR_MESSAGES_H
 
 global_variable String8List *errors;
 global_variable String8List *warnings;
 
-internal void error(String8List *warning_list);
-internal void error(String8List *error_list);
+internal void report_warning(Arena *arena, String8List *warning_list);
+internal void report_error(Arena *arena, String8List *error_list);
 
 #define push_warning(message) push_warning_impl(global_arena, warnings, message)
 #define push_error(message) push_error_impl(global_arena, errors, message)
@@ -49,7 +49,7 @@ errors_list = push_struct(global_arena, String8List) \
 str8_list_push_node(error_list, str8_node(message));    \
 } while (0);
 
-internal void warn(Arena *arena, String8List *warning_list)
+internal void report_warning(Arena *arena, String8List *warning_list)
 {
 	u64 total_size = 0;
 	
@@ -66,7 +66,7 @@ internal void warn(Arena *arena, String8List *warning_list)
 	log_str8(big_buffer);
 }
 
-internal void error(Arena *arena, String8List *error_list)
+internal void report_error(Arena *arena, String8List *error_list)
 {
 	u64 total_size = 0;
 	for_str8_node(error_list, current) {

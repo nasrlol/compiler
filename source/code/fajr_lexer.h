@@ -1,5 +1,5 @@
-#ifndef LEXER_H
-#define LEXER_H
+#ifndef FAJR_LEXER_H
+#define FAJR_LEXER_H
 
 typedef struct Token Token;
 typedef struct TokenNode TokenNode;

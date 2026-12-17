@@ -1,5 +1,5 @@
-#ifndef EDITOR_PARSER_H
-#define EDITOR_PARSER_H
+#ifndef FAJR_PARSER_H
+#define FAJR_PARSER_H
 
 // typedef enum AstNodeType AstNodeType;
 enum AstNodeType {
