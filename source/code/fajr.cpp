@@ -22,7 +22,7 @@ internal b32 is_nil_module(Module *module) {
 
 internal Module *make_module(Arena *arena, String8 name, Module *owner)
 {
-	Module *new_module = PushStructZero(arena, Module);
+	Module *new_module = push_struct_zero(arena, Module);
 	new_module->next   = &nil_module;
 	new_module->prev   = &nil_module;
 	new_module->owner  = owner;
@@ -85,7 +85,7 @@ internal String8 consume_param(Arena *arena, String8 argument, String8 delimiter
 internal b32 proc_table_contains_entrypoint(TokenList *list)
 {
 	
-    FOR_TOKEN_NODE(node, list, &nil_token_node)
+    for_token_node(node, list, &nil_token_node)
     {
 		if(str8_is_match(node->token->value, str8("main")))
 		{
@@ -101,8 +101,8 @@ internal b32 proc_table_contains_entrypoint(TokenList *list)
 
 internal String8List *handle_directives(Arena *arena, String8 buffer, String8 directive_marker, String8 directive_keyword)
 {
-    AssertLog(buffer.size, "the buffer was empty");
-    String8List *directive_values = PushStructZero(arena, String8List);
+    assert_log(buffer.size, "the buffer was empty");
+    String8List *directive_values = push_struct_zero(arena, String8List);
 	
 	
     b32 found_marker = false;
@@ -124,7 +124,7 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 			b32 reached_delimiter  = false;
 			
 			ScratchArena scratch   = scratch_start(arena);
-			String8 word_cursor    = PushString8(scratch.arena, buffer.size);
+			String8 word_cursor    = push_string8(scratch.arena, buffer.size);
 			str8_copy(&word_cursor, &buffer);
 			for(u32 char_index = 0; (!reached_delimiter) && (char_index < word_cursor.size); ++char_index, word_length = char_index)
 			{
@@ -133,9 +133,9 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 			}
 			scratch_end(&scratch);
 			
-			Assert(word_length != 0);
+			assert_true(word_length != 0);
 			
-			String8 word   = PushString8(arena, word_length);
+			String8 word   = push_string8(arena, word_length);
 			word           = str8_create_substr(&buffer, 0, word_length);
 			directive_word = word;
 			import_offset += word_length;
@@ -152,25 +152,25 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 				u64 value_length = 0;
 				b32 reached_delimiter = false;
 				ScratchArena scratch = scratch_start(arena);
-				String8List *value_delimiters = PushStructZero(scratch.arena, String8List);
+				String8List *value_delimiters = push_struct_zero(scratch.arena, String8List);
 				
 				// push regular delimiters, maybe i should make this a str8 function that checks for all the defualt eol delimters, or word seperator?
 				// maybe including parans etc.. call that the get word function. it goes until the first delimiter. but the issue with that function is that its too generic
 				{
-					String8Node *space_node = PushStruct(scratch.arena, String8Node); *space_node = str8_node(" ");
-					String8Node *newline_node    = PushStruct(scratch.arena, String8Node); *newline_node    = str8_node("\n");
+					String8Node *space_node = push_struct(scratch.arena, String8Node); *space_node = str8_node(" ");
+					String8Node *newline_node    = push_struct(scratch.arena, String8Node); *newline_node    = str8_node("\n");
 					str8_list_push_node(value_delimiters, space_node);
 					str8_list_push_node(value_delimiters, newline_node);
 				}
 				
 				
-				String8 value_cursor = PushString8(scratch.arena, buffer.size);
+				String8 value_cursor = push_string8(scratch.arena, buffer.size);
 				str8_copy(&value_cursor, &buffer);
 				
 				for(u32 char_index = 0; (!reached_delimiter) && (char_index < value_cursor.size); ++char_index, value_length = char_index)
 				{
 					value_cursor.data += 1;
-					FOR_STR8_NODE(value_delimiters, delimiter_node)
+					for_str8_node(value_delimiters, delimiter_node)
 					{
 						reached_delimiter = str8_is_any_match(value_cursor, delimiter_node->value);
 						if(reached_delimiter)
@@ -183,22 +183,22 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 				
 				scratch_end(&scratch);
 				
-				Assert(value_length != 0);
-				String8 substring = PushString8(arena, value_length);
+				assert_true(value_length != 0);
+				String8 substring = push_string8(arena, value_length);
 				substring = str8_create_substr(&buffer, import_offset + 1, value_length);
 				directive_value = substring;
 				
 			}
 			
 			while(cstring_is_whitespace(*buffer.data)) { buffer = str8_chop_left(buffer, 1); }
-			String8Node *directive_value_node = PushStruct(arena, String8Node);
-			*directive_value_node = ToString8Node(directive_value);
-			Assert(str8_list_push_node(directive_values, directive_value_node));
+			String8Node *directive_value_node = push_struct(arena, String8Node);
+			*directive_value_node = to_string8_node(directive_value);
+			assert_true(str8_list_push_node(directive_values, directive_value_node));
 		}
 		else if(str8_is_empty(&directive_word))
 		{
-			Log("Error:" Str8Fmt, Str8Arg(directive_word));
-			PANIC("Pound sign was found but no directive defined.");
+			log_info("Error:" Str8Fmt, str8_arg(directive_word));
+			panic("Pound sign was found but no directive defined.");
 		}
 		found_marker = str8_find(&buffer, 0, directive_marker, &marker_offset);
 		
@@ -230,7 +230,7 @@ metaprogram(String8 buffer) { return buffer; }
 
 internal String8 build_path(Arena *arena, String8 source_dir, String8 name, b32 relative)
 {
-    String8 result = PushString8(arena, source_dir.size + name.size);
+    String8 result = push_string8(arena, source_dir.size + name.size);
     result.size = 0;
 	
     if(relative) {
@@ -244,7 +244,7 @@ internal String8 build_path(Arena *arena, String8 source_dir, String8 name, b32 
 
 internal String8 strip_file_name_from_path(Arena *arena, String8 path)
 {
-    String8 result = PushString8(arena, path.size);
+    String8 result = push_string8(arena, path.size);
     result.size = 0;
     for(u64 index = path.size; index > 0; --index)
     {
@@ -261,7 +261,7 @@ internal String8 strip_file_name_from_path(Arena *arena, String8 path)
 
 internal void help()
 {
-	Log("No parameters passed. The compiler will search for the entry point "
+	log_info("No parameters passed. The compiler will search for the entry point "
 		"and use it as the compilation target.\n"
 		"\n"
 		"Usage:\n"
@@ -287,7 +287,7 @@ internal Module *handle_module_if_possible(Arena *arena, String8 source_path)
 	// and after wards we get the rest
 	if(source_path.size == 0) return &nil_module;
 	
-	Module *module         = PushStructZero(arena, Module);
+	Module *module         = push_struct_zero(arena, Module);
 	
 	module->directory      = get_directory_from_path(source_path);
 	module->file_name      = str8_chop_left(source_path, module->directory.size);
@@ -306,14 +306,14 @@ internal b32 module_list_contains(ModuleList *modules, String8 file_name)
 
 int main(int argc, char **argv)
 {
-    Arena *arena = ArenaCreate(MiB(64));
-    AssertLog(arena, "Failed to allocate memory");
+    Arena *arena = arena_create(MiB(64));
+    assert_log(arena, "Failed to allocate memory");
 	
     LogBacktrace;
 	
     String8     source_path          = {};
-    ModuleList  *modules             = PushStruct(arena, ModuleList);
-    ModuleList  *module_list         = PushStruct(arena, ModuleList);
+    ModuleList  *modules             = push_struct(arena, ModuleList);
+    ModuleList  *module_list         = push_struct(arena, ModuleList);
 	
 	
     if(argc <= 1)
@@ -336,7 +336,7 @@ int main(int argc, char **argv)
 					if(++index < 9) argument = str8(argv[++index]);
 					else
 					{
-						Log("no file passed to %s!", argument);
+						log_info("no file passed to %s!", argument);
 						help();
 						return 1;
 					}
@@ -360,7 +360,7 @@ int main(int argc, char **argv)
 			else if(str8_is_match(str8_get_file_extension(argument), str8("jr")))
 			{
 				source_path = argument;
-				Assert(source_path.size != 0);
+				assert_true(source_path.size != 0);
 #if 0 // pretty sure we dont care about this because we handle this later
 				Module *module = make_module(arena, argument, str8_zero());
 				modules_push_new(modules, module);
@@ -369,11 +369,11 @@ int main(int argc, char **argv)
 			else
 			{
 				
-				Log("okay we are smart");
+				log_info("okay we are smart");
 				source_path = consume_param(arena, argument, str8("="));
-				if(source_path.size == 0 || !FileExists(arena, source_path))
+				if(source_path.size == 0 || !file_exists(arena, source_path))
 				{
-					Log("%s not recognized", argument);
+					log_info("%s not recognized", argument);
 					help();
 					return 1;
 				}
@@ -398,27 +398,27 @@ int main(int argc, char **argv)
 	// handle target module first before the rest
 	{
 		String8 path = build_path(arena, dir, modules->target_module->file_name, false);
-		modules->target_module->buffer = FileLoad(arena, path);
+		modules->target_module->buffer = file_load(arena, path);
 	}
 	
-	String8List *imported_file_names = PushStructZero(arena, String8List);
+	String8List *imported_file_names = push_struct_zero(arena, String8List);
 	
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next)
 	{
 		String8 path   = build_path(arena, dir, module->file_name, false);
-		module->buffer = FileLoad(arena, path);
+		module->buffer = file_load(arena, path);
 		
 		module->buffer = str8_cut_match(arena, module->buffer, str8("//"), str8("\n"));
 		module->buffer = str8_cut_match(arena, module->buffer, str8("/*"), str8("*/"));
 		
-		String8List *imports = PushStructZero(arena, String8List);
+		String8List *imports = push_struct_zero(arena, String8List);
 		b32 found_imports = handle_imports(arena, module->buffer, imports);
 		if(found_imports)
 		{
-			FOR_STR8_NODE(imports, import)
+			for_str8_node(imports, import)
 			{
 				if(module_list_contains(modules, import->value)) continue;
-				Module *new_module     = PushStructZero(arena, Module);
+				Module *new_module     = push_struct_zero(arena, Module);
 				new_module->file_name  = import->value;
 				new_module->owner = module;
 				modules_push_new(modules, new_module);
@@ -427,16 +427,16 @@ int main(int argc, char **argv)
 	}
 	
 	u64    count           = modules->count;
-	Thread *module_threads = PushArrayZero(arena, Thread, count);
-	LexArg *args           = PushArrayZero(arena, LexArg, count);
+	Thread *module_threads = push_array_zero(arena, Thread, count);
+	LexArg *args           = push_array_zero(arena, LexArg, count);
 	
 	u64 thread_idx = 0;
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
 	{
-		Assert(args);
+		assert_true(args);
 		args[thread_idx].arena     = scratch_start(arena);
 		args[thread_idx].buffer    = module->buffer;
-		args[thread_idx].result    = PushStructZero(arena, TokenList);
+		args[thread_idx].result    = push_struct_zero(arena, TokenList);
 		module_threads[thread_idx] = thread_launch(arena, mt_lexer_tokenize,  &args[thread_idx]);
 	}
 	
@@ -444,7 +444,7 @@ int main(int argc, char **argv)
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
 	{
 		b32 ok = thread_join(module_threads[thread_idx]);
-		Assert(ok);
+		assert_true(ok);
 		module->token_list = args[thread_idx].result;
 	}
 	

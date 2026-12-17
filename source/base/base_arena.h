@@ -31,14 +31,13 @@ internal ScratchArena scratch_start(Arena *arena);
 internal void         scratch_end(ScratchArena *scratch);
 internal void        *arena_resize_block(Arena *arena, void *block, u64 new_size, u64 old_size, b32 zero);
 
-#define Align(pointer, alignment)                                align((u64)(pointer), (umm)(alignment))
-#define ArenaHeaderSize                                          Align(sizeof(Arena), arena_align)
-#define PushStruct(arena, type)                                  (type *)arena_alloc((arena), sizeof(type), 0)
-#define PushStructZero(arena, type)                              (type *)arena_alloc((arena), sizeof(type), 1)
-#define PushArray(arena, type, len)                              (type *)arena_alloc((arena), sizeof(type) * (len), 0)
-#define PushArrayZero(arena, type, len)                          (type *)arena_alloc((arena), sizeof(type) * (len), 1)
-#define ArenaResize(arena, block, new_size, old_size)            arena_resize_block((arena), (block), (new_size), (old_size), 0)
-#define ArenaResizeZero(arena, block, new_size, old_size)        arena_resize_block((arena), (block), (new_size), (old_size), 1)
-#define ArenaPopLastPush(arena)                                  arena_pop_to((arena), (arena)->current->block_position + (arena)->current->last_alloc_position)
+#define ArenaHeaderSize                                          align(sizeof(Arena), arena_align)
+#define push_struct(arena, type)                                  (type *)arena_alloc((arena), sizeof(type), 0)
+#define push_struct_zero(arena, type)                              (type *)arena_alloc((arena), sizeof(type), 1)
+#define push_array(arena, type, len)                              (type *)arena_alloc((arena), sizeof(type) * (len), 0)
+#define push_array_zero(arena, type, len)                          (type *)arena_alloc((arena), sizeof(type) * (len), 1)
+#define arena_resize(arena, block, new_size, old_size)            arena_resize_block((arena), (block), (new_size), (old_size), 0)
+#define arena_resize_zero(arena, block, new_size, old_size)        arena_resize_block((arena), (block), (new_size), (old_size), 1)
+#define arena_pop_last_push(arena)                                  arena_pop_to((arena), (arena)->current->block_position + (arena)->current->last_alloc_position)
 
 #endif

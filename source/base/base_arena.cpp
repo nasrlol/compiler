@@ -1,14 +1,14 @@
 internal void *
 arena_alloc(Arena *arena, u64 size, b32 zero)
 {
-	Assert(arena);
+	assert_true(arena);
 	
 	Arena *block   = arena->current;
-	u64    aligned = Align(block->current_position, arena_align);
+	u64    aligned = align(block->current_position, arena_align);
 	
 	if((aligned > block->capacity) || (size > block->capacity - aligned)) {
-		Arena *next = ArenaCreate(Max(block->capacity, size));
-		AssertLog(next, "failed to create a new arena block");
+		Arena *next = arena_create(max(block->capacity, size));
+		assert_log(next, "failed to create a new arena block");
 		
 		next->block_position = block->block_position + block->capacity;
 		next->previous       = block;
@@ -24,7 +24,7 @@ arena_alloc(Arena *arena, u64 size, b32 zero)
 	block->current_position    = aligned + size;
 	
 	if(zero) {
-		MemSetZero(out, size);
+		mem_set_zero(out, size);
 	}
 	
 	return out;
@@ -45,7 +45,7 @@ arena_pop_to(Arena *arena, u64 pos)
 	while(block->previous && (block->block_position >= pos)) {
 		Arena *previous = block->previous;
 #if 0
-		ArenaDestroy(block);
+		arena_destroy(block);
 #endif
 		block = previous;
 	}
@@ -53,15 +53,15 @@ arena_pop_to(Arena *arena, u64 pos)
 	arena->current = block;
 	
 	u64 local_position         = pos - block->block_position;
-	block->current_position    = Min(block->current_position, local_position);
-	block->last_alloc_position = Min(block->last_alloc_position, block->current_position);
+	block->current_position    = min(block->current_position, local_position);
+	block->last_alloc_position = min(block->last_alloc_position, block->current_position);
 }
 
 internal void
 arena_pop(Arena *arena, u64 size)
 {
 	u64 pos = arena_position(arena);
-	arena_pop_to(arena, pos - Min(size, pos));
+	arena_pop_to(arena, pos - min(size, pos));
 }
 
 internal void
@@ -86,7 +86,7 @@ arena_resize_block(Arena *arena, void *block, u64 new_size, u64 old_size, b32 ze
 			break;
 		}
 	}
-	AssertLog(owned, "Failed to resize block because it was not allocated in this arena");
+	assert_log(owned, "Failed to resize block because it was not allocated in this arena");
 	
 	Arena *current = arena->current;
 	u8    *result  = old_mem;
@@ -96,11 +96,11 @@ arena_resize_block(Arena *arena, void *block, u64 new_size, u64 old_size, b32 ze
 		current->current_position = current->last_alloc_position + new_size;
 	} else if(new_size > old_size) {
 		result = (u8 *)arena_alloc(arena, new_size, 0);
-		MemCpy(result, old_mem, old_size);
+		mem_cpy(result, old_mem, old_size);
 	}
 	
 	if(zero && (new_size > old_size)) {
-		MemSetZero(result + old_size, new_size - old_size);
+		mem_set_zero(result + old_size, new_size - old_size);
 	}
 	
 	return result;

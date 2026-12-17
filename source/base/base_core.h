@@ -54,12 +54,12 @@
 
 #define roundup_4(n) (((n) + 3) & -4)
 
-#define Min(a, b) (((a) < (b)) ? (a) : (b))
-#define Max(a, b) (((a) > (b)) ? (a) : (b))
-#define Clamp(value, low, high) Min(Max((value), (low)), (high))
-#define ArrayCount(array) (sizeof(array) / sizeof((array)[0]))
+#define min(a, b) (((a) < (b)) ? (a) : (b))
+#define max(a, b) (((a) > (b)) ? (a) : (b))
+#define clamp(value, low, high) min(max((value), (low)), (high))
+#define array_count(array) (sizeof(array) / sizeof((array)[0]))
 
-#define Unused(x) (void)(x)
+#define unused(x) (void)(x)
 #define Nil 0
 
 #define Deprecated [[deprecated]]
@@ -68,22 +68,22 @@
 #if COMPILER_MSVC
 #include <intrin.h>
 #define breakpoint() __debugbreak()
-#define Trap() __fastfail(0)
+#define trap() __fastfail(0)
 #elif COMPILER_CLANG
 #define breakpoint() __builtin_debugtrap()
-#define Trap() __builtin_trap()
+#define trap() __builtin_trap()
 #elif ARCH_ARM
 #define breakpoint() __asm__ volatile("brk #0")
-#define Trap() __builtin_trap()
+#define trap() __builtin_trap()
 #else
 #define breakpoint() __asm__ volatile("int3")
-#define Trap() __builtin_trap()
+#define trap() __builtin_trap()
 #endif
 
-#define MemCpy(dest, src, len) memcpy((dest), (src), (len))
-#define MemSet(dest, val, len) memset((dest), (val), (len))
-#define MemSetZero(dest, len) memset((dest), (0), (len))
-#define MemMove(dest, src, len) memmove((dest), (src), (len))
+#define mem_cpy(dest, src, len) memcpy((dest), (src), (len))
+#define mem_set(dest, val, len) memset((dest), (val), (len))
+#define mem_set_zero(dest, len) memset((dest), (0), (len))
+#define mem_move(dest, src, len) memmove((dest), (src), (len))
 
 #if COMPILER_MSVC
 #pragma section("read_only", read)
@@ -100,7 +100,7 @@
 
 //- stdlib
 
-#define Fmt(buffer, size, fmt, ...) snprintf(buffer, size, fmt, __VA_ARGS__)
+#define fmt(buffer, size, fmt, ...) snprintf(buffer, size, fmt, __VA_ARGS__)
 
 
 //- types
@@ -141,11 +141,11 @@ struct LogList {
 	cstring *current;
 };
 
-#define LogPush(list, log)
-#define LogPop(list)
-#define LogRemove(list, log)
+#define log_push(list, log)
+#define log_pop(list)
+#define log_remove(list, log)
 
-#define LogLogList(list)
+#define log_log_list(list)
 
 #endif
 
@@ -153,21 +153,21 @@ struct LogList {
 #define BASE_FORCE_TAIL [[gnu::musttail]]
 #endif
 
-#define Assert(expression)   \
+#define assert_true(expression)   \
 do {                     \
 if(!(expression)) { \
 breakpoint();    \
-Trap();          \
+trap();          \
 }                    \
 } while (0)
 
 // NOTE: apparantly in macros this strinifys whataever you put after the #
-#define AssertLog(expression, ...)                                                \
+#define assert_log(expression, ...)                                                \
 do {                                                                          \
 if(!(expression)) {                                                      \
-Log("%s | %s:%d: %s", __FUNCTION__, __FILE__, __LINE__, #expression); \
-Log(__VA_ARGS__);                                                     \
-Assert(false);                                                        \
+log_info("%s | %s:%d: %s", __FUNCTION__, __FILE__, __LINE__, #expression); \
+log_info(__VA_ARGS__);                                                     \
+assert_true(false);                                                        \
 }                                                                         \
 } while (0)
 

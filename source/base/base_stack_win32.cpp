@@ -5,7 +5,7 @@ internal MemStack *win32_stack_create(u64 capacity)
 											   MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 	
 	if(!stack) {
-		Log("Failed to receive a memory address from the operating system");
+		log_info("Failed to receive a memory address from the operating system");
 		return NULL;
 	}
 	
@@ -22,6 +22,6 @@ internal void win32_stack_destroy(MemStack *stack)
 							 MEM_RELEASE);
 	
 	if(!result) {
-		Log("Failed to receive a memory address from the operating system");
+		log_info("Failed to receive a memory address from the operating system");
 	}
 }

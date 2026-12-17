@@ -30,10 +30,7 @@ internal u8        calculate_padding(u64 pointer, u8 alignment, u64 header_size)
 internal MemStack *arena_to_stack(Arena *arena, u64 requested_size);
 
 
-#define ArenaToStack(arena, size) arena_to_stack(arena, size);
-#define StackPushStruct(stack, type) (type *)stack_push((stack), sizeof(type))
-#define StackPushArray(stack, type, len) (type *)stack_push((stack), sizeof(type) * (len))
-#define StackPop(stack, pointer) stack_pop(stack, pointer)
-#define StackClear(stack) stack_clear(stack)
+#define stack_push_struct(stack, type) (type *)stack_push((stack), sizeof(type))
+#define stack_push_array(stack, type, len) (type *)stack_push((stack), sizeof(type) * (len))
 
 #endif

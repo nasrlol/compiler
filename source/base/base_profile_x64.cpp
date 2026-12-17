@@ -2,12 +2,12 @@
 internal Profile *x86_start_profile(Arena *arena, void (*callback)(), void *callback_arg)
 {
 	ScratchArena scratch = scratch_start(arena);
-	Unused(scratch);
+	unused(scratch);
 	u64 start_high, start_low, end_high, end_low;
 	
 	// GetCycles(start_high, start_low);
 	
-	Profile *p = PushStruct(arena, Profile);
+	Profile *p = push_struct(arena, Profile);
 	p->start = start_high - start_low;
 	// callback(arg);
 	
@@ -16,7 +16,7 @@ internal Profile *x86_start_profile(Arena *arena, void (*callback)(), void *call
 	return p;
 	// do the logging inline
 	{
-		Log("log the profile or something");
+		log_info("log the profile or something");
 	}
 	scratch_end(&scratch);
 }

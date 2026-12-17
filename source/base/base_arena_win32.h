@@ -4,7 +4,7 @@
 internal void      win32_arena_destroy(Arena *arena);
 internal Arena *win32_arena_create(u64 capacity);
 
-#define ArenaCreate(capacity) win32_arena_create(capacity)
-#define ArenaDestroy(arena) win32_arena_destroy(arena)
+#define arena_create(capacity) win32_arena_create(capacity)
+#define arena_destroy(arena) win32_arena_destroy(arena)
 
 #endif

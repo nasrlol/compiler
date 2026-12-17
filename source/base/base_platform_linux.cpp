@@ -12,14 +12,14 @@ internal void linux_sig_handler(int signal)
 		
 		char cmd[COUNT] = {0};
 		u64 address = (u64)((u8 *)buffer[index] - (u8 *)map->l_addr) - 1;
-		Fmt(cmd, sizeof(cmd), "llvm-symbolizer -f -e %s 0x%lx", info.dli_fname, address);
+		fmt(cmd, sizeof(cmd), "llvm-symbolizer -f -e %s 0x%lx", info.dli_fname, address);
 		
 		FILE *f = popen(cmd, "r");
 		if(!f) continue;
 		char out[COUNT] = {0};
 		char loc[COUNT] = {0};
-		if(fgets(out, ArrayCount(out), f) && fgets(loc, ArrayCount(loc), f)) {
-			Log("backtrace %s\t%s", out, loc);
+		if(fgets(out, array_count(out), f) && fgets(loc, array_count(loc), f)) {
+			log_info("backtrace %s\t%s", out, loc);
 		}
 		pclose(f);
 	}
@@ -28,13 +28,13 @@ internal void linux_sig_handler(int signal)
 
 internal String8 linux_get_env(const char *var)
 {
-    AssertLog(environ, "Environment not loaded");
+    assert_log(environ, "Environment not loaded");
 	
     String8 buffer  = {0};
     u64     index   = 0;
     char   *current = environ[index];
     while (environ[index] != NULL) {
-        if(CstringAnyMatch(environ[index], var)) {
+        if(cstring_any_match((u8 *)environ[index], (u8 *)var)) {
             buffer = str8(environ[index]);
 			
             u64 equal_sign_pos   = 0;
@@ -49,7 +49,7 @@ internal String8 linux_get_env(const char *var)
         ++index;
     }
 	
-    AssertLog(buffer.size != 0, "env value not found");
+    assert_log(buffer.size != 0, "env value not found");
     return {0};
 }
 
@@ -60,7 +60,7 @@ internal SharedLibrary linux_load_shared_library(Arena *arena, String8 path)
     SharedLibrary lib  = {0};
     ScratchArena scratch = scratch_start(arena);
     void *data = dlopen(null_terminate(scratch.arena, &path), RTLD_LAZY | RTLD_LOCAL);
-    AssertLog(data, "failed to load shared object " Str8Fmt, path); // Assert and print the error that get's reported to dlerror
+    assert_log(data, "failed to load shared object " Str8Fmt, path); // Assert and print the error that get's reported to dlerror
     scratch_end(&scratch);
     lib.mem = data;
     return lib;
@@ -69,14 +69,14 @@ internal SharedLibrary linux_load_shared_library(Arena *arena, String8 path)
 internal void *linux_shared_library_get_proc_from_name(SharedLibrary *library, const char *name)
 {
     void *symbol = dlsym(library->mem, name);
-    AssertLog(symbol, "failed to load symbol %s: %s", name, dlerror());
+    assert_log(symbol, "failed to load symbol %s: %s", name, dlerror());
     return symbol;
 }
 
 internal int linux_shared_library_close(SharedLibrary *library)
 {
     int result = dlclose(library->mem);
-    AssertLog(result == 0, "failed to close the library: %s", dlerror());
+    assert_log(result == 0, "failed to close the library: %s", dlerror());
     library->mem = NULL;
 	
     return result;
@@ -112,7 +112,7 @@ internal b32 linux_relative_path(Arena *arena, String8 *path)
 internal String8 linux_file_load(Arena *arena, String8 path)
 {
     if(path.size <= 0) {
-        Log("Can't find the file we we're supposed to open. This is an issue because we we're supposed to break way earlier");
+        log_info("Can't find the file we we're supposed to open. This is an issue because we we're supposed to break way earlier");
         return {};
     }
 	
@@ -120,7 +120,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     struct stat sbuf   = {0};
 	
     if(!path.data) {
-        Log("Invalid path file");
+        log_info("Invalid path file");
         return str8_zero();
     }
 	
@@ -131,7 +131,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     s32 file = open(null_terminated_path, O_RDONLY);
     scratch_end(&scratch);
     if(file == -1) {
-        Log("File was not loaded: " Str8Fmt "", Str8Arg(path));
+        log_info("File was not loaded: " Str8Fmt "", str8_arg(path));
         return str8_zero();
     }
 	
@@ -140,7 +140,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
         return str8_zero();
     }
 	
-    result = PushString8(arena, (u64)sbuf.st_size);
+    result = push_string8(arena, (u64)sbuf.st_size);
 	
     u64 file_size = (u64)sbuf.st_size;
     result.size = file_size;
@@ -150,7 +150,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     while (total_bytes_read < file_size) {
         s64 bytes = read(file, result.data + total_bytes_read, file_size - total_bytes_read);
         if(bytes == -1) {
-            Log("Failed, reading file was interrupted");
+            log_info("Failed, reading file was interrupted");
             return str8_zero();
         }
 		
@@ -198,7 +198,7 @@ internal void linux_log_with_args(const char *format, ...)
 internal String8 linux_read_self(Arena *arena) {
     char exe_path[PATH_MAX] = {};
 	u64 length = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
-    AssertLog((length > 0), "failed to read /proc/self/exe\n");
+    assert_log((length > 0), "failed to read /proc/self/exe\n");
     String8 view = {(u8 *)exe_path, (u64)length};
     return str8_clone(arena, &view);
 }
@@ -211,11 +211,11 @@ internal String8List *linux_open_dir(Arena *arena, String8 *path)
     cstring      cpath   = null_terminate(scratch.arena, path);
     DIR         *dir     = opendir(cpath);
     if(!dir) {
-        Log("opendir(%s) failed", cpath);
+        log_info("opendir(%s) failed", cpath);
     }
     scratch_end(&scratch);
 	
-    String8List *files_list = PushStructZero(arena, String8List);
+    String8List *files_list = push_struct_zero(arena, String8List);
     files_list->first       = &nil_str8_node;
     files_list->last        = &nil_str8_node;
 	
@@ -230,8 +230,8 @@ internal String8List *linux_open_dir(Arena *arena, String8 *path)
         }
 		
         String8      name      = str8(entry->d_name);
-        String8Node *file_node = PushStruct(arena, String8Node);
-        *file_node             = ToString8Node(str8_clone(arena, &name));
+        String8Node *file_node = push_struct(arena, String8Node);
+        *file_node             = to_string8_node(str8_clone(arena, &name));
         str8_list_push_node(files_list, file_node);
     }
 	

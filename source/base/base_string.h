@@ -170,8 +170,6 @@ internal b32 cstring_is_whitespace(u8 point);
 internal b32 cstring_is_slash(u8 point);
 internal b32 cstring_is_newline(u8 point);
 
-#define CstringIsMatch(a, b) cstring_is_match((u8 *)(a), (u8 *)(b))
-#define CstringAnyMatch(a, b) cstring_any_match((u8 *)(a), (u8 *)(b))
 
 
 //- cstring matching, length, search
@@ -204,95 +202,95 @@ ReadOnly global_variable String16List nil_str16_list = {NULL, {}};
 ReadOnly global_variable String32List nil_str32_list = {NULL, {}};
 
 //- macros
-#define PushString8(arena, count) {(u8 *)(PushArrayZero(arena, u8, (count))), (u64)(count)}
-#define PushString16(arena, count) {(u16 *)(PushArrayZero(arena, u16, (count))), (u64)(count)}
-#define PushString32(arena, count) {(u32 *)(PushArrayZero(arena, u32, (count))), (u64)(count)}
+#define push_string8(arena, count) {(u8 *)(push_array_zero(arena, u8, (count))), (u64)(count)}
+#define push_string16(arena, count) {(u16 *)(push_array_zero(arena, u16, (count))), (u64)(count)}
+#define push_string32(arena, count) {(u32 *)(push_array_zero(arena, u32, (count))), (u64)(count)}
 
 // TODO: is this null terminated? this is generally a concept i struggle with. when is the string
 // null terminated and when not. because in thi case I am the one passing a string "/" or something
 // like that. is that null terminated or not?
-#define ToString8(data)                                  \
+#define to_string8(data)                                  \
 String8                                              \
 {                                                    \
 (u8 *)(data), (u64)(cstring8_length((u8 *)data)) \
 }
-#define ToString16(data)                                    \
+#define to_string16(data)                                    \
 String16                                                \
 {                                                       \
 (u16 *)(data), (u64)(cstring16_length((u16 *)data)) \
 }
-#define ToString32(data)                                    \
+#define to_string32(data)                                    \
 String32                                                \
 {                                                       \
 (u32 *)(data), (u64)(cstring32_length((u32 *)data)) \
 }
 
-#define str8(buffer) ToString8(buffer)
-#define str16(buffer) ToString16(buffer)
-#define str32(buffer) ToString32(buffer)
+#define str8(buffer) to_string8(buffer)
+#define str16(buffer) to_string16(buffer)
+#define str32(buffer) to_string32(buffer)
 
-#define ToString8Size(data, size) \
+#define to_string8_size(data, size) \
 String8                       \
 {                             \
 (u8 *)(data), (u64)(size) \
 }
-#define ToString16Size(data, size) \
+#define to_string16_size(data, size) \
 String16                       \
 {                              \
 (u16 *)(data), (u64)(size) \
 }
-#define ToString32Size(data, size) \
+#define to_string32_size(data, size) \
 String32                       \
 {                              \
 (u32 *)(data), (u64)(size) \
 }
 
-#define ToString8Node(string)  \
+#define to_string8_node(string)  \
 String8Node                \
 {                          \
 &nil_str8_node, string \
 }
-#define ToString16Node(string) \
+#define to_string16_node(string) \
 String16Node               \
 {                          \
 &nil_str8_node, string \
 }
-#define ToString32Node(string) \
+#define to_string32_node(string) \
 String32Node               \
 {                          \
 &nil_str8_node, string \
 }
 
-#define str8_node(text) ToString8Node(str8(text))
-#define str16_node(text) ToString16Node(str16(text))
-#define str32_node(text) ToString32Node(str32(text))
+#define str8_node(text) to_string8_node(str8(text))
+#define str16_node(text) to_string16_node(str16(text))
+#define str32_node(text) to_string32_node(str32(text))
 
-#define LOOP(expr, exec) for(; expr; exec)
+#define loop(expr, exec) for(; expr; exec)
 
 // arbitratry amount of parameters can be passed to this function
 // TODO: put the index name as a paramter so that the reference can be made later without it being
 // so hidden
 
-#define FOR_STR8_CHOP_LEFT(index, buffer, count) FOR_STR8_CHOP(index, buffer, count, str8_chop_left)
+#define for_str8_chop_left(index, buffer, count) for_str8_chop(index, buffer, count, str8_chop_left)
 
-#define FOR_STR8_CHOP_RIGHT(index, buffer, count) \
-FOR_STR8_CHOP(index, buffer, count, str8_chop_right)
+#define for_str8_chop_right(index, buffer, count) \
+for_str8_chop(index, buffer, count, str8_chop_right)
 
 // NOTE: we face an issue with returning an rvalue. to solve this we should only use the pointer
 // functions that we create (str8_chop_left_ptr and str8_chop_right_ptr)
-#define FOR_STR8_CHOP(index, buffer, count, function)                         \
+#define for_str8_chop(index, buffer, count, function)                         \
 for(u64 index = 0; (index < (buffer.size)) && ((buffer.size) > (count)); \
 function((buffer), (count)), ++index)
 
-#define FOR_STR8_ARB_FN(expr, function, ...) LOOP(expr, function(__VA_ARGS__))
+#define for_str8_arb_fn(expr, function, ...) loop(expr, function(__VA_ARGS__))
 
-#define FOR_STR8_MATCH(buffa, buffb) LOOP(str8_is_match(buffa, buffb), str8_chop_left(buffa, 1))
+#define for_str8_match(buffa, buffb) loop(str8_is_match(buffa, buffb), str8_chop_left(buffa, 1))
 
-#define FOR_STR8_NODE(str8_list, current)                                     \
+#define for_str8_node(str8_list, current)                                     \
 for(String8Node *current = str8_list->first; !is_nil_str8_node(current); \
 current              = current->next)
 
-#define FOR_NODE(name, list, nil) \
+#define for_node(name, list, nil) \
 for(__typeof__((list->root)) name= (list)->root; name != NULL && name != (nil); name = name->next)
 
 
@@ -308,7 +306,7 @@ internal b32 is_nil_str32_node(String32Node *a);
 #endif
 
 #define Str8Fmt "%.*s"
-#define Str8Arg(buffer) (int)((buffer).size), (char *)((buffer).data)
+#define str8_arg(buffer) (int)((buffer).size), (char *)((buffer).data)
 
 //- arrays
 
@@ -317,16 +315,16 @@ internal String8Array str8_array_from_list(Arena *arena, String8List *list);
 internal String8Array str8_array_slice(String8Array array, u64 first, u64 count);
 internal void str8_concat_list(String8List *a, String8List *b);
 
-#define FOR_STR8_ARRAY(array, it)					\
+#define for_str8_array(array, it)					\
 for(String8 *it = (array).v; it < (array).v + (array).count; ++it)
 
-#define Str8ArrayAlloc(arena,  size) String8Array { \
+#define str8_array_alloc(arena,  size) String8Array { \
 .size = (size), \
 .index = 0, \
-.array = PushArrayZero(arena, String8, (size)), }
+.array = push_array_zero(arena, String8, (size)), }
 
-#define Str16ArrayAlloc(arena, size)
-#define Str32ArrayAlloc(arena, size)
+#define str16_array_alloc(arena, size)
+#define str32_array_alloc(arena, size)
 
 
 

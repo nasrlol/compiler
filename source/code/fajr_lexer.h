@@ -6,13 +6,13 @@ typedef struct TokenNode TokenNode;
 typedef struct BufferProperties BufferProperties;
 typedef struct TokenList TokenList;
 
-#define DEBUG_STR8_DIFF(tree, arena, diff_size) debug_str8_diff(tree, arena, (diff_size), __FUNCTION__)
+#define debug_str8_diff(tree, arena, diff_size) lexer_debug_str8_diff(tree, arena, (diff_size), __FUNCTION__)
 
-#define TokenNodeContainsFlag(node, flag)	  \
+#define token_node_contains_flag(node, flag)	  \
 if(((node->flags) & (flag)) != (0))		\
 return false
 
-#define FillTokenNodeFieldWithNilNode(field)		    \
+#define fill_token_node_field_with_nil_node(field)		    \
 if(node->field == NULL || !is_token_node_nil(node)) \
 node->field = &nil_token_node;
 
@@ -68,7 +68,7 @@ global_variable String8 reserved_words[] = {
 };
 
 
-static_assert(ArrayCount(reserved_words) == Keyword_Count);
+static_assert(array_count(reserved_words) == Keyword_Count);
 
 struct Token
 {
@@ -101,7 +101,7 @@ struct TokenList
 };
 
 // TODO: refactor first to root or something
-#define FOR_TOKEN_NODE(name, list, nil) \
+#define for_token_node(name, list, nil) \
 for(decltype((list->first)) name= (list)->first; name != NULL && name != (nil); name = name->next)
 
 

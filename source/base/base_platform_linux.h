@@ -26,10 +26,10 @@ struct Directory {
 	String8List *file_names;
 };
 
-#define LibraryLoad(arena, path) linux_load_shared_library(arena, path)
+#define library_load(arena, path) linux_load_shared_library(arena, path)
 // #define PlatformGetCurrentTime(format) linux_get_current_time(format)
-#define LibraryProcLoad(library, name) linux_shared_library_get_proc_from_name(library, name)
-#define LibraryClose(library) linux_shared_library_close(library)
+#define library_proc_load(library, name) linux_shared_library_get_proc_from_name(library, name)
+#define library_close(library) linux_shared_library_close(library)
 
 //- Shared libraries
 internal void *linux_shared_library_get_proc_from_name(SharedLibrary *library, const char *name);
@@ -56,25 +56,25 @@ internal void linux_log_with_args(const char *format, ...);
 internal void linux_log_with_args_nl(const char *format, ...);
 
 
-#define FileLoad(arena, path) linux_file_load(arena, path)
-#define FileWrite(data, path) linux_file_write(data, path)
-#define FileExists(arena,  path) linux_file_exists(arena, path)
-#define OpenDir(arena, path) linux_open_dir(arena, path)
-#define ReadSelf(arena) linux_read_self(arena)
-#define FileDelete(arena, path) linux_delete_file(arena, path)
+#define file_load(arena, path) linux_file_load(arena, path)
+#define file_write(data, path) linux_file_write(data, path)
+#define file_exists(arena,  path) linux_file_exists(arena, path)
+#define open_dir(arena, path) linux_open_dir(arena, path)
+#define read_self(arena) linux_read_self(arena)
+#define file_delete(arena, path) linux_delete_file(arena, path)
 
 #define LogBacktrace   signal(SIGSEGV, linux_sig_handler); signal(SIGTRAP, linux_sig_handler)
 
 
 
 #if DEBUG
-#define OSExit(code) _exit(code)
-#define Log(...) linux_log_with_args(__VA_ARGS__)
-#define LogStr8(message) Log(Str8Fmt, Str8Arg(message))
+#define os_exit(code) _exit(code)
+#define log_info(...) linux_log_with_args(__VA_ARGS__)
+#define log_str8(message) log_info(Str8Fmt, str8_arg(message))
 #else
-#define OSExit(code) Unused(code)
-#define Log(...) ((void)0)
-#define LogStr8(message) ((void)0)
+#define os_exit(code) unused(code)
+#define log_info(...) ((void)0)
+#define log_str8(message) ((void)0)
 #endif
 
 //- Entrypoint

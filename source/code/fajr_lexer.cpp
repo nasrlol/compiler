@@ -8,11 +8,11 @@ internal void lexer_debug_str8_diff(TokenList *list, Arena *arena, u64 diff_size
 									const char *function_name, String8 buffer)
 {
     ScratchArena scratch = scratch_start(arena);
-    String8 debug_log = PushString8(arena, diff_size);
-    Unused(debug_log);
-    MemCpy(&debug_log, &buffer, buffer.size);
+    String8 debug_log = push_string8(arena, diff_size);
+    unused(debug_log);
+    mem_cpy(&debug_log, &buffer, buffer.size);
     debug_log.size = diff_size;
-    Log("call: %s \t" Str8Fmt, function_name, Str8Arg(debug_log));
+    log_info("call: %s \t" Str8Fmt, function_name, str8_arg(debug_log));
     scratch_end(&scratch);
 }
 #if 0
@@ -20,12 +20,12 @@ internal void lexer_debug_str8_diff(TokenList *list, Arena *arena, u64 diff_size
 // delimiter. build the tokens and push them onto the list
 internal void lexer_push_token_children(Arena *arena, String8 buffer, TokenList *list, String8List *delimiters)
 {
-    String8 buffer_copy = PushString8(arena, buffer.size);
-    MemCpy(&buffer_copy, &buffer, buffer.size);
+    String8 buffer_copy = push_string8(arena, buffer.size);
+    mem_cpy(&buffer_copy, &buffer, buffer.size);
 	
-    FOR_STR8_NODE(delimiters, delimiter_node) {
-        FOR_STR8_MATCH(buffer_copy, delimiter_node->value) {
-            TokenNode *child_node    = PushStruct(arena, TokenNode);
+    for_str8_node(delimiters, delimiter_node) {
+        for_str8_match(buffer_copy, delimiter_node->value) {
+            TokenNode *child_node    = push_struct(arena, TokenNode);
             TokenNode *current_node = list->current;
 			
             if(!is_token_node_nil(current_node->first)) {
@@ -44,7 +44,7 @@ internal void lexer_push_token_children(Arena *arena, String8 buffer, TokenList 
 
 internal void lexer_push_token_node_token_list(TokenList *list, TokenNode *node)
 {
-    FillTokenNodeFieldWithNilNode(next);
+    fill_token_node_field_with_nil_node(next);
 	node->previous              = list->last;
 	
     if(is_token_node_nil(list->first) || is_token_node_nil(list->last))
@@ -80,7 +80,7 @@ internal String8 lexer_parse_expression(Arena *arena, String8 buffer)
 			// TODO: how do you handle an escape character
 			close_delimiter_index += 1;
 		}
-        AssertLog(close_delimiter_index < buffer.size, "Error: unterminated string");
+        assert_log(close_delimiter_index < buffer.size, "Error: unterminated string");
 		return str8_create_substr(&buffer, 0, close_delimiter_index + 1);
 		
 	}
@@ -108,7 +108,7 @@ internal String8 lexer_parse_expression(Arena *arena, String8 buffer)
 
 internal Keyword lexer_lexeme_is_keyword(String8 lexeme)
 {
-	for(u64 index = Keyword_None + 1; index < ArrayCount(reserved_words); ++index)
+	for(u64 index = Keyword_None + 1; index < array_count(reserved_words); ++index)
 	{
 		if(str8_is_match(lexeme, reserved_words[index]))
 		{
@@ -127,11 +127,11 @@ internal void mt_lexer_tokenize(void *raw)
 
 internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 {
-	Assert(buffer.size);
-	Assert(!str8_is_empty(&buffer));
+	assert_true(buffer.size);
+	assert_true(!str8_is_empty(&buffer));
 	
-	TokenList *list = PushStructZero(arena, TokenList);
-	String8 local_buffer = PushString8(arena, buffer.size);
+	TokenList *list = push_struct_zero(arena, TokenList);
+	String8 local_buffer = push_string8(arena, buffer.size);
 	BufferProperties p = {};
 	str8_copy(&local_buffer, &buffer);
 	
@@ -156,8 +156,8 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 		
 		//- make token node
 		{
-			TokenNode *node = PushStructZero(arena, TokenNode);
-			node->token = PushStructZero(arena, Token);
+			TokenNode *node = push_struct_zero(arena, TokenNode);
+			node->token = push_struct_zero(arena, Token);
 			
 			// make token
 			{

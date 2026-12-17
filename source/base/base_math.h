@@ -1,7 +1,7 @@
 #ifndef BASE_MATH_H
 #define BASE_MATH_H
 
-#define Vec2(x, y)        \
+#define vec2(x, y)        \
 Vec2                  \
 {                     \
 (f32) x, (f32)y   \

@@ -1,8 +1,8 @@
 #ifndef BASE_PROFILE_X64_H
 #define BASE_PROFILE_X64_H
 
-#define StartProfile(arena, callback) internal Profile *x86_start_profile(Arena *arena, void *callback);
-#define EndProfile(profile, scratch)  internal void x86_end_profile(Profile *profile, ScratchArena *scratch);
+#define start_profile(arena, callback) internal Profile *x86_start_profile(Arena *arena, void *callback);
+#define end_profile(profile, scratch)  internal void x86_end_profile(Profile *profile, ScratchArena *scratch);
 
 
 /* #define GetCycles(high, low) do \ { \

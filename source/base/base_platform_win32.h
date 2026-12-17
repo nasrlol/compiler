@@ -26,13 +26,13 @@ internal u64                  safe_truncate_64(u64 value);
 internal void                 win32_log(String8List messages);
 internal void                 win32_logf(PRINTF_FMT const char *fmt,...) PRINTF_FUNC(1, 2);
 
-#define FileLoad(arena, path) win32_file_load(arena, path)
-#define FileWrite(data, path) win32_file_write(data, path)
-#define FileExists(path)      win32_file_exists(Aren, apath)
-#define DirLoad(arena, path)  win32_open_dir(arena, original_path)
-#define OSExit(code)          win32_os_exit()
-#define Log(...)              win32_logf(__VA_ARGS__)
-#define LogStr8(message)      Log(Str8Fmt, Str8Arg(message))
+#define file_load(arena, path) win32_file_load(arena, path)
+#define file_write(data, path) win32_file_write(data, path)
+#define file_exists(path)      win32_file_exists(Aren, apath)
+#define dir_load(arena, path)  win32_open_dir(arena, original_path)
+#define os_exit(code)          win32_os_exit()
+#define log_info(...)              win32_logf(__VA_ARGS__)
+#define log_str8(message)      log_info(Str8Fmt, str8_arg(message))
 #define LogBacktrace
 
 

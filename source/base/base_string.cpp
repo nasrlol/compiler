@@ -75,18 +75,18 @@ internal void str8_trim_right(String8 *buffer)
 //
 internal String8 str8_cut_offset(Arena *arena, String8 buffer, u64 start, u64 end)
 {
-	String8 local = PushString8(arena, buffer.size);
+	String8 local = push_string8(arena, buffer.size);
 	str8_copy(&local, &buffer);
-	MemMove((local.data + start), (local.data + end), (buffer.size - end));
+	mem_move((local.data + start), (local.data + end), (buffer.size - end));
 	local.size -= (end - start);
 	return local;
 }
 
 internal String8 str8_insert(Arena *arena, String8 dest, String8 src, u64 pos) {
 	
-	Assert(dest.size >= pos);
+	assert_true(dest.size >= pos);
 	
-	String8 result  = PushString8(arena, dest.size + src.size);
+	String8 result  = push_string8(arena, dest.size + src.size);
 	result.size = 0;
 	
 	String8 left  = str8_chop_right(dest, dest.size - pos);
@@ -121,7 +121,7 @@ internal String8 str8_cut_match(Arena *arena, String8 buffer, String8 start, Str
 		// str8_cut_offset(arena, buffer, start_pos, remove_end)
 		
 #if 0
-		MemMove((buffer.data + start_pos), (buffer.data + remove_end), (tail));
+		mem_move((buffer.data + start_pos), (buffer.data + remove_end), (tail));
 		buffer.size -= (remove_end - start_pos);
 #else
 		buffer = str8_cut_offset(arena, buffer, start_pos, remove_end);
@@ -189,8 +189,8 @@ internal b32 str8_find_all(Arena *arena, String8 *buffer, u64 start_pos, String8
 	u64 found_pos = 0;
 	
 	while (str8_find(buffer, start_pos, element, &found_pos)) {
-		String8Node *node = PushStruct(arena, String8Node);
-		*node             = ToString8Node(str8_create_substr(buffer, found_pos, element.size));
+		String8Node *node = push_struct(arena, String8Node);
+		*node             = to_string8_node(str8_create_substr(buffer, found_pos, element.size));
 		str8_list_push_node(out, node);
 		
 		++count;
@@ -251,14 +251,14 @@ internal b32 str8_is_digit(String8 a, u64 start_pos)
 
 internal void str8_copy(String8 *dest, String8 *src)
 {
-	MemCpy(dest->data, src->data, src->size);
-	Assert(memcmp(dest->data, src->data, src->size) == 0);
+	mem_cpy(dest->data, src->data, src->size);
+	assert_true(memcmp(dest->data, src->data, src->size) == 0);
 	dest->size = src->size;
 }
 
 internal String8 str8_clone(Arena *arena, String8 *src)
 {
-	String8 clone = PushString8(arena, src->size);
+	String8 clone = push_string8(arena, src->size);
 	str8_copy(&clone, src);
 	return clone;
 }
@@ -288,10 +288,10 @@ internal int str8_to_int(String8 *buffer)
 
 internal String8 str8_concat(Arena *arena, String8 dest, String8 source)
 {
-    String8 result = PushString8(arena, dest.size + source.size + 1);
+    String8 result = push_string8(arena, dest.size + source.size + 1);
     result.size = dest.size + source.size;
-    if(dest.size) MemCpy(result.data, dest.data, dest.size);
-    if(source.size) MemCpy(result.data + dest.size, source.data, source.size);
+    if(dest.size) mem_cpy(result.data, dest.data, dest.size);
+    if(source.size) mem_cpy(result.data + dest.size, source.data, source.size);
     result.data[result.size] = 0;
     return result;
 }
@@ -301,7 +301,7 @@ internal b32 str8_append(String8 *dest, String8 src)
 {
 	if(is_nil_str8(dest) || is_nil_str8(&src) || src.size == 0)
 		return false;
-	MemCpy(dest->data + dest->size, src.data, src.size);
+	mem_cpy(dest->data + dest->size, src.data, src.size);
 	dest->size += src.size;
 	return true;
 }
@@ -452,7 +452,7 @@ internal b32 str8_insert(Arena *arena, String8 *dest, String8 *src, u64 pos)
 	if(dest->size < pos)
 		return false;
 	
-	String8 result = PushString8(arena, dest->size + src->size);
+	String8 result = push_string8(arena, dest->size + src->size);
 	result.size    = 0;
 	
 	String8 head = str8_create_substr(dest, 0, pos);
@@ -472,7 +472,7 @@ internal b32 str8_insert(Arena *arena, String8 *dest, String8 *src, u64 pos)
 internal String8 str8_ends_with(String8 buffer, String8 affix)
 {
 	
-	AssertLog(0,"TODO");
+	assert_log(0,"TODO");
 	// TODO: ...
 	return str8_zero();
 	
@@ -495,7 +495,7 @@ internal String8Array
 str8_array_reserve(Arena *arena, u64 count)
 {
     String8Array result = {};
-    result.v     = PushArrayZero(arena, String8, count);
+    result.v     = push_array_zero(arena, String8, count);
     return result;
     result.count = count;
 }
@@ -506,7 +506,7 @@ str8_array_from_list(Arena *arena, String8List *list)
 {
     String8Array result = str8_array_reserve(arena, list->count);
     u64 index = 0;
-    FOR_STR8_NODE(list, node) {
+    for_str8_node(list, node) {
 		result.v[index++] = node->value;
     }
     return result;
@@ -516,8 +516,8 @@ str8_array_slice(String8Array array, u64 first, u64 count)
 {
     String8Array result = {};
 	
-    first = Min(first, array.count);
-    count = Min(count, array.count - first);
+    first = min(first, array.count);
+    count = min(count, array.count - first);
 	
     result.v     = array.v + first;
     result.count = count;
@@ -630,14 +630,14 @@ internal u64 cstring32_length(u32 *c)
 internal cstring null_terminate(Arena *arena, String8 *buffer)
 {
 	char *text = (char *)arena_alloc(arena, buffer->size + 1, 0);
-	MemCpy(text, buffer->data, buffer->size);
+	mem_cpy(text, buffer->data, buffer->size);
 	text[buffer->size] = '\0';
 	return (cstring)text;
 }
 
 internal String8 remove_null_terminator(Arena *arena, String8 c)
 {
-	Assert(arena);
+	assert_true(arena);
 	if((c.size > 0) && (c.data[c.size - 1] == '\0')) {
 		String8 chopped = {c.data, c.size - 1};
 		return chopped;

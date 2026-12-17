@@ -43,7 +43,7 @@
 #define _WIN32_WINNT 0x0601
 
 #define DWIN32_LEAN_AND_MEAN
-#define DNOMINMAX
+#define NOMINMAX
 
 #include <windows.h>
 #endif

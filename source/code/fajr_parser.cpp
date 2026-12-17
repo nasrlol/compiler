@@ -30,26 +30,26 @@ internal void adopt_ast_node(Ast *ast, AstNode *node)
 // TODO: do we want a reference or copy of the token we are working on?
 internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 {
-	Assert(list);
-	Ast      *ast = PushStruct(arena, Ast);
+	assert_true(list);
+	Ast      *ast = push_struct(arena, Ast);
 	MemStack *stack;
-	stack = ArenaToStack(arena, MiB(10));
+	stack = arena_to_stack(arena, MiB(10));
 	
 	for(TokenNode *token_node = list->current; !is_token_node_nil(token_node); token_node = token_node->next) {
 		
-		AstNode *new_node = StackPushStruct(stack, AstNode);
+		AstNode *new_node = stack_push_struct(stack, AstNode);
 		
 		// TODO: cleanup after scan
 		if(!new_node) {
 			// NOTE: this doesn't need to be part of the compiler output because it should never fail
-			Log("Failed to push AST node onto the stack");
+			log_info("Failed to push AST node onto the stack");
 			return NULL;
 		}
 		
-		FillAstNodeFieldWIthNilNode(new_node, first);
-		FillAstNodeFieldWIthNilNode(new_node, last);
-		FillAstNodeFieldWIthNilNode(new_node, parent);
-		FillAstNodeFieldWIthNilNode(new_node, next);
+		fill_ast_node_field_with_nil_node(new_node, first);
+		fill_ast_node_field_with_nil_node(new_node, last);
+		fill_ast_node_field_with_nil_node(new_node, parent);
+		fill_ast_node_field_with_nil_node(new_node, next);
 		
 		switch (token_node->token->type) {
 			case TokenType::TokenType_Identifier: {
@@ -88,9 +88,9 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 			
 			case TokenType::TokenType_Param: {
 				if(node->first->token->type != (enum TokenType)'{') {
-					Log("Error: '}' does not match an opening '{'");
+					log_info("Error: '}' does not match an opening '{'");
 				} else {
-					Token *brace_token  = PushStruct(arena, Token);
+					Token *brace_token  = push_struct(arena, Token);
 					tree->current->last = node;
 					brace_token->type         = TokenType::Param;
 					brace_token->line         = tree->nl_count;
@@ -102,9 +102,9 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 						node->previous = tree->current;
 						node->parent   = node->previous->parent;
 						
-						FillTokenNodeFieldWithNilNode(last);
-						FillTokenNodeFieldWithNilNode(first);
-						FillTokenNodeFieldWithNilNode(child); FillTokenNodeFieldWithNilNode(next); } else { TokenNode *next_node = tree->current->last->next;
+						fill_token_node_field_with_nil_node(last);
+						fill_token_node_field_with_nil_node(first);
+						fill_token_node_field_with_nil_node(child); fill_token_node_field_with_nil_node(next); } else { TokenNode *next_node = tree->current->last->next;
 						next_node->token     = brace_token;
 						next_node->flag      = TokenNodeFlags::Invalid;
 						next_node->previous  = tree->current->last;

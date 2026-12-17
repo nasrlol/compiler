@@ -1,9 +1,9 @@
 internal void *linux_thread_entry(void *raw)
 {
     ThreadStart start = *(ThreadStart *)raw;
-	Arena *arena = ArenaCreate(MiB(64));
+	Arena *arena = arena_create(MiB(64));
     start.proc(start.param);
-    ArenaDestroy(arena);
+    arena_destroy(arena);
     return 0;
 }
 
@@ -11,13 +11,13 @@ internal Thread thread_launch(Arena *arena, ThreadProc *proc, void *param)
 {
     Thread thread = {};
 	
-    ThreadStart *start = PushStruct(arena, ThreadStart);
+    ThreadStart *start = push_struct(arena, ThreadStart);
     start->proc  = proc;
     start->param = param;
 	
     pthread_t handle;
     int error = pthread_create(&handle, 0, linux_thread_entry, start);
-    AssertLog(!error, "failed to launch thread");
+    assert_log(!error, "failed to launch thread");
 	
     thread.data[0] = (u64)handle;
     return thread;
@@ -37,7 +37,7 @@ internal void thread_detach(Thread thread)
 internal void thread_set_name(String8 name)
 {
     char buffer[16] = {0};
-    MemCpy(buffer, name.data, Min(name.size, ArrayCount(buffer) - 1));
+    mem_cpy(buffer, name.data, min(name.size, array_count(buffer) - 1));
     pthread_setname_np(pthread_self(), buffer);
 }
 

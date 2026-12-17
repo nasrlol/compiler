@@ -33,7 +33,7 @@ internal u8 calculate_padding(u64 pointer, u8 alignment, u64 header_size)
 internal MemStack *stack_push_align(MemStack *stack, u64 size, u8 alignment)
 {
 	// NOTE: satifisying static analyzer
-	AssertLog((stack != NULL), "STACK IS NULL");
+	assert_log((stack != NULL), "STACK IS NULL");
 	u8 padding = 0;
 	
 	// NOTE: this shouln't be possible because we have the allignment predefined
@@ -65,7 +65,7 @@ internal MemStack *stack_push_align(MemStack *stack, u64 size, u8 alignment)
 	
 	stack->current_offset += size;
 	
-	return (MemStack *)MemSetZero((MemStack *)next_address, size);
+	return (MemStack *)mem_set_zero((MemStack *)next_address, size);
 }
 
 internal void *stack_push(MemStack *stack, u64 size)
@@ -131,17 +131,17 @@ internal MemStack *stack_resize_align(MemStack *stack, void *pointer, u64 old_si
 	}
 	
 	new_pointer = stack_push_align(stack, new_size, alignment);
-	AssertLog((new_pointer != NULL), "stack_push_align failed in stack_resize_align");
+	assert_log((new_pointer != NULL), "stack_push_align failed in stack_resize_align");
 	memmove(new_pointer, pointer, min_size);
 	return (MemStack *)new_pointer;
 }
 
 internal MemStack *arena_to_stack(Arena *arena, u64 requested_size)
 {
-	Assert(arena);
+	assert_true(arena);
 	
-	MemStack *stack  = PushStruct(arena, MemStack);
-	u8       *buffer = PushArray(arena, u8, requested_size);
+	MemStack *stack  = push_struct(arena, MemStack);
+	u8       *buffer = push_array(arena, u8, requested_size);
 	
 	stack->header         = 0;
 	stack->base_position  = buffer;
@@ -163,7 +163,7 @@ stack_debug_view(Arena *global_arena, MemStack *stack)
 	
 	if(!stack_log)
 	{
-		stack_log = PushStruct(global_arena, String8List);
+		stack_log = push_struct(global_arena, String8List);
 	}
 	
 	
