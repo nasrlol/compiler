@@ -185,7 +185,7 @@ internal b32 linux_file_write(String8 data, String8 path)
     close(file);
     return true;
 }
-internal void linux_log_with_args(const char *format, ...)
+internal void print(const char *format, ...)
 {
     va_list arguments;
     va_start(arguments, format);
@@ -193,6 +193,11 @@ internal void linux_log_with_args(const char *format, ...)
 	putc('\n', stdout);
     fflush(stdout);
     va_end(arguments);
+}
+
+internal void print_str8(String8 text)
+{
+	
 }
 
 internal String8 linux_read_self(Arena *arena) {

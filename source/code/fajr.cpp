@@ -262,16 +262,16 @@ internal String8 strip_file_name_from_path(Arena *arena, String8 path)
 internal void help()
 {
 	print("No parameters passed. The compiler will search for the entry point "
-		"and use it as the compilation target.\n"
-		"\n"
-		"Usage:\n"
-		"  help [--source=<file>] [--include=<directory>] [--output=<file>]\n"
-		"\n"
-		"Options:\n"
-		"  --source=<file>          Specify the source file (e.g. example.jr).\n"
-		"  --include=<directory>    Include a directory and recursively compile its source files.\n"
-		"  --output=<file>          Specify the output executable (e.g. example.exe).\n"
-		);
+		  "and use it as the compilation target.\n"
+		  "\n"
+		  "Usage:\n"
+		  "  help [--source=<file>] [--include=<directory>] [--output=<file>]\n"
+		  "\n"
+		  "Options:\n"
+		  "  --source=<file>          Specify the source file (e.g. example.jr).\n"
+		  "  --include=<directory>    Include a directory and recursively compile its source files.\n"
+		  "  --output=<file>          Specify the output executable (e.g. example.exe).\n"
+		  );
 }
 
 internal String8 get_directory_from_path(String8 path)
@@ -309,7 +309,7 @@ int main(int argc, char **argv)
     Arena *arena = arena_create(MiB(64));
     assert_log(arena, "Failed to allocate memory");
 	
-    LogBacktrace;
+    backtrace;
 	
     String8     source_path          = {};
     ModuleList  *modules             = push_struct(arena, ModuleList);

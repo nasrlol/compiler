@@ -25,15 +25,15 @@ internal void                 win32_handle_error(Arena *arena, DWORD error);
 internal u64                  safe_truncate_64(u64 value);
 internal void                 win32_log(String8List messages);
 internal void                 win32_logf(PRINTF_FMT const char *fmt,...) PRINTF_FUNC(1, 2);
+internal void                 print(__VA_ARGS__);
+internal void                 print(Str8Fmt, str8_arg(message));
 
-#define file_load(arena, path) win32_file_load(arena, path)
-#define file_write(data, path) win32_file_write(data, path)
-#define file_exists(path)      win32_file_exists(Aren, apath)
-#define dir_load(arena, path)  win32_open_dir(arena, original_path)
-#define os_exit(code)          win32_os_exit()
-#define print(...)              win32_logf(__VA_ARGS__)
-#define print_str8(message)      print(Str8Fmt, str8_arg(message))
-#define LogBacktrace
+#define file_load(arena, path)  win32_file_load(arena, path)
+#define file_write(data, path)  win32_file_write(data, path)
+#define file_exists(path)       win32_file_exists(Aren, apath)
+#define dir_load(arena, path)   win32_open_dir(arena, original_path)
+#define os_exit(code)           win32_os_exit()
+#define backtrace // TODO: i don't know if we have a windows implementation for this
 
 
 #if COMPILER_MSVC
