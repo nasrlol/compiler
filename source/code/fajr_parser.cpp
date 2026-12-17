@@ -1,4 +1,4 @@
-internal b32 is_ast_node_nil(AstNode *node)
+internal b32 is_nil_ast_node(AstNode *node)
 {
 	return (node == NULL || node == &nil_ast_node);
 }
@@ -35,7 +35,7 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 	MemStack *stack;
 	stack = arena_to_stack(arena, MiB(10));
 	
-	for(TokenNode *token_node = list->current; !is_token_node_nil(token_node); token_node = token_node->next) {
+	for(TokenNode *token_node = list->current; !is_nil_token_node(token_node); token_node = token_node->next) {
 		
 		AstNode *new_node = stack_push_struct(stack, AstNode);
 		
@@ -53,14 +53,14 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 		
 		switch (token_node->token->type) {
 			case TokenType::TokenType_Identifier: {
-				if(is_ast_node_nil(ast->current)) {
+				if(is_nil_ast_node(ast->current)) {
 					ast->current       = new_node;
 					ast->current->type = AstNodeType::IdentExpr;
 				}
 			} break;
 			
 			case TokenType::TokenType_Keyword: {
-				if(is_ast_node_nil(ast->current->first) &&
+				if(is_nil_ast_node(ast->current->first) &&
 				   ast->current->type == AstNodeType::Literal) {
 					new_node->type = AstNodeType::Assignment;
 					ast->current   = new_node;
@@ -96,7 +96,7 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 					brace_token->line         = tree->nl_count;
 					brace_token->as_str = str8("}");
 					
-					if(is_token_node_nil(tree->current->last)) {
+					if(is_nil_token_node(tree->current->last)) {
 						node->token    = brace_token;
 						node->flag     = TokenNodeFlags::Child;
 						node->previous = tree->current;

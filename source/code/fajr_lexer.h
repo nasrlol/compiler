@@ -13,7 +13,7 @@ if(((node->flags) & (flag)) != (0))		\
 return false
 
 #define fill_token_node_field_with_nil_node(field)		    \
-if(node->field == NULL || !is_token_node_nil(node)) \
+if(node->field == NULL || !is_nil_token_node(node)) \
 node->field = &nil_token_node;
 
 enum TokenType: u32

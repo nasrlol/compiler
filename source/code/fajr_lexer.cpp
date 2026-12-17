@@ -1,4 +1,4 @@
-internal b32 is_token_node_nil(TokenNode *node)
+internal b32 is_nil_token_node(TokenNode *node)
 {
 	
 	return node == NULL || node == &nil_token_node;
@@ -28,7 +28,7 @@ internal void lexer_push_token_children(Arena *arena, String8 buffer, TokenList 
             TokenNode *child_node    = push_struct(arena, TokenNode);
             TokenNode *current_node = list->current;
 			
-            if(!is_token_node_nil(current_node->first)) {
+            if(!is_nil_token_node(current_node->first)) {
                 current_node->first = child_node;
                 current_node->last  = child_node;
             } else {
@@ -47,7 +47,7 @@ internal void lexer_push_token_node_token_list(TokenList *list, TokenNode *node)
     fill_token_node_field_with_nil_node(next);
 	node->previous              = list->last;
 	
-    if(is_token_node_nil(list->first) || is_token_node_nil(list->last))
+    if(is_nil_token_node(list->first) || is_nil_token_node(list->last))
 	{
         list->first             = node;
     }
