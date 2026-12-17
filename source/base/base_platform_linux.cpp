@@ -19,7 +19,7 @@ internal void linux_sig_handler(int signal)
 		char out[COUNT] = {0};
 		char loc[COUNT] = {0};
 		if(fgets(out, array_count(out), f) && fgets(loc, array_count(loc), f)) {
-			log_info("backtrace %s\t%s", out, loc);
+			print("backtrace %s\t%s", out, loc);
 		}
 		pclose(f);
 	}
@@ -112,7 +112,7 @@ internal b32 linux_relative_path(Arena *arena, String8 *path)
 internal String8 linux_file_load(Arena *arena, String8 path)
 {
     if(path.size <= 0) {
-        log_info("Can't find the file we we're supposed to open. This is an issue because we we're supposed to break way earlier");
+        print("Can't find the file we we're supposed to open. This is an issue because we we're supposed to break way earlier");
         return {};
     }
 	
@@ -120,7 +120,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     struct stat sbuf   = {0};
 	
     if(!path.data) {
-        log_info("Invalid path file");
+        print("Invalid path file");
         return str8_zero();
     }
 	
@@ -131,7 +131,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     s32 file = open(null_terminated_path, O_RDONLY);
     scratch_end(&scratch);
     if(file == -1) {
-        log_info("File was not loaded: " Str8Fmt "", str8_arg(path));
+        print("File was not loaded: " Str8Fmt "", str8_arg(path));
         return str8_zero();
     }
 	
@@ -150,7 +150,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     while (total_bytes_read < file_size) {
         s64 bytes = read(file, result.data + total_bytes_read, file_size - total_bytes_read);
         if(bytes == -1) {
-            log_info("Failed, reading file was interrupted");
+            print("Failed, reading file was interrupted");
             return str8_zero();
         }
 		
@@ -211,7 +211,7 @@ internal String8List *linux_open_dir(Arena *arena, String8 *path)
     cstring      cpath   = null_terminate(scratch.arena, path);
     DIR         *dir     = opendir(cpath);
     if(!dir) {
-        log_info("opendir(%s) failed", cpath);
+        print("opendir(%s) failed", cpath);
     }
     scratch_end(&scratch);
 	

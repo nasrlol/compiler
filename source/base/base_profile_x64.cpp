@@ -16,7 +16,7 @@ internal Profile *x86_start_profile(Arena *arena, void (*callback)(), void *call
 	return p;
 	// do the logging inline
 	{
-		log_info("log the profile or something");
+		print("log the profile or something");
 	}
 	scratch_end(&scratch);
 }

@@ -14,7 +14,7 @@ internal void report_error(Arena *arena, String8List *error_list);
 
 #define panic(panic_message)                      \
 do {                                          \
-log_info(panic_message "\n"                    \
+print(panic_message "\n"                    \
 "panic information: \n" \
 "function:\t%s\n"       \
 "file:\t\t%s\n"          \
@@ -27,7 +27,7 @@ os_exit(0);                                \
 
 #define panic(panic_message) \
 do {                     \
-log_info(panic_message);  \
+print(panic_message);  \
 breakpoint();        \
 } while (0);
 

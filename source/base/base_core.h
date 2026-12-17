@@ -165,8 +165,8 @@ trap();          \
 #define assert_log(expression, ...)                                                \
 do {                                                                          \
 if(!(expression)) {                                                      \
-log_info("%s | %s:%d: %s", __FUNCTION__, __FILE__, __LINE__, #expression); \
-log_info(__VA_ARGS__);                                                     \
+print("%s | %s:%d: %s", __FUNCTION__, __FILE__, __LINE__, #expression); \
+print(__VA_ARGS__);                                                     \
 assert_true(false);                                                        \
 }                                                                         \
 } while (0)

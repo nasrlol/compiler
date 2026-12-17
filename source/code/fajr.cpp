@@ -197,7 +197,7 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 		}
 		else if(str8_is_empty(&directive_word))
 		{
-			log_info("Error:" Str8Fmt, str8_arg(directive_word));
+			print("Error:" Str8Fmt, str8_arg(directive_word));
 			panic("Pound sign was found but no directive defined.");
 		}
 		found_marker = str8_find(&buffer, 0, directive_marker, &marker_offset);
@@ -261,7 +261,7 @@ internal String8 strip_file_name_from_path(Arena *arena, String8 path)
 
 internal void help()
 {
-	log_info("No parameters passed. The compiler will search for the entry point "
+	print("No parameters passed. The compiler will search for the entry point "
 		"and use it as the compilation target.\n"
 		"\n"
 		"Usage:\n"
@@ -336,7 +336,7 @@ int main(int argc, char **argv)
 					if(++index < 9) argument = str8(argv[++index]);
 					else
 					{
-						log_info("no file passed to %s!", argument);
+						print("no file passed to %s!", argument);
 						help();
 						return 1;
 					}
@@ -369,11 +369,11 @@ int main(int argc, char **argv)
 			else
 			{
 				
-				log_info("okay we are smart");
+				print("okay we are smart");
 				source_path = consume_param(arena, argument, str8("="));
 				if(source_path.size == 0 || !file_exists(arena, source_path))
 				{
-					log_info("%s not recognized", argument);
+					print("%s not recognized", argument);
 					help();
 					return 1;
 				}

@@ -69,11 +69,11 @@ internal void linux_log_with_args_nl(const char *format, ...);
 
 #if DEBUG
 #define os_exit(code) _exit(code)
-#define log_info(...) linux_log_with_args(__VA_ARGS__)
-#define log_str8(message) log_info(Str8Fmt, str8_arg(message))
+#define print(...) linux_log_with_args(__VA_ARGS__)
+#define log_str8(message) print(Str8Fmt, str8_arg(message))
 #else
 #define os_exit(code) unused(code)
-#define log_info(...) ((void)0)
+#define print(...) ((void)0)
 #define log_str8(message) ((void)0)
 #endif
 

@@ -31,8 +31,8 @@ internal void                 win32_logf(PRINTF_FMT const char *fmt,...) PRINTF_
 #define file_exists(path)      win32_file_exists(Aren, apath)
 #define dir_load(arena, path)  win32_open_dir(arena, original_path)
 #define os_exit(code)          win32_os_exit()
-#define log_info(...)              win32_logf(__VA_ARGS__)
-#define log_str8(message)      log_info(Str8Fmt, str8_arg(message))
+#define print(...)              win32_logf(__VA_ARGS__)
+#define log_str8(message)      print(Str8Fmt, str8_arg(message))
 #define LogBacktrace
 
 

@@ -53,8 +53,8 @@ internal void win32_handle_error(Arena *arena, DWORD error)
 								   NULL, error_result, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
 								   (LPTSTR)&error_buffer.data, 255, NULL);
 	
-	log_info("Error code: %lu\n", error_result);
-	log_info("Error formatted message: %.*s\n", str8_arg(error_buffer));
+	print("Error code: %lu\n", error_result);
+	print("Error formatted message: %.*s\n", str8_arg(error_buffer));
 	scratch_end(&scratch);
 }
 
@@ -81,11 +81,11 @@ internal b32 win32_file_write(String8 data, String8 path)
 		if(WriteFile(file_handle, data.data, (DWORD)data.size, &bytes_written, 0)) {
 			result = (bytes_written == data.size);
 		} else {
-			log_info("Writing the file was unsuccessful");
+			print("Writing the file was unsuccessful");
 		}
 		CloseHandle(file_handle);
 	} else {
-		log_info("File handle has the INVALID_HANDLE_VALUE flag.");
+		print("File handle has the INVALID_HANDLE_VALUE flag.");
 	}
 	
 	return result;
@@ -98,7 +98,7 @@ internal String8 win32_file_load(Arena *arena, String8 file)
 		CreateFileA((LPCSTR)file.data, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
 	
 	if(file_handle == INVALID_HANDLE_VALUE) {
-		log_info("Failed to open file\n");
+		print("Failed to open file\n");
 		return result;
 	}
 	
@@ -106,7 +106,7 @@ internal String8 win32_file_load(Arena *arena, String8 file)
 	
 	DWORD get_file_size_result = GetFileSizeEx(file_handle, &size);
 	if(!get_file_size_result) {
-		log_info("Failed to get file size");
+		print("Failed to get file size");
 		win32_handle_error(arena, get_file_size_result);
 		CloseHandle(file_handle);
 		return result;
@@ -123,7 +123,7 @@ internal String8 win32_file_load(Arena *arena, String8 file)
 	DWORD read_file_result = ReadFile(file_handle, (LPSTR)result.data, file_size32, &bytes_read, 0);
 	
 	if(!read_file_result || (file_size32 != bytes_read)) {
-		log_info("Failed to read file\n");
+		print("Failed to read file\n");
 		win32_handle_error(arena, read_file_result);
 		CloseHandle(file_handle);
 		return result;

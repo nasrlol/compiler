@@ -42,7 +42,7 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 		// TODO: cleanup after scan
 		if(!new_node) {
 			// NOTE: this doesn't need to be part of the compiler output because it should never fail
-			log_info("Failed to push AST node onto the stack");
+			print("Failed to push AST node onto the stack");
 			return NULL;
 		}
 		
@@ -88,7 +88,7 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 			
 			case TokenType::TokenType_Param: {
 				if(node->first->token->type != (enum TokenType)'{') {
-					log_info("Error: '}' does not match an opening '{'");
+					print("Error: '}' does not match an opening '{'");
 				} else {
 					Token *brace_token  = push_struct(arena, Token);
 					tree->current->last = node;
