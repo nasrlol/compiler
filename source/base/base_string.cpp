@@ -84,7 +84,7 @@ internal String8 str8_cut_offset(Arena *arena, String8 buffer, u64 start, u64 en
 
 internal String8 str8_insert(Arena *arena, String8 dest, String8 src, u64 pos) {
 	
-	assert_true(dest.size >= pos);
+	d_assert(dest.size >= pos);
 	
 	String8 result  = push_string8(arena, dest.size + src.size);
 	result.size = 0;
@@ -252,7 +252,7 @@ internal b32 str8_is_digit(String8 a, u64 start_pos)
 internal void str8_copy(String8 *dest, String8 *src)
 {
 	mem_cpy(dest->data, src->data, src->size);
-	assert_true(memcmp(dest->data, src->data, src->size) == 0);
+	d_assert(memcmp(dest->data, src->data, src->size) == 0);
 	dest->size = src->size;
 }
 
@@ -637,7 +637,7 @@ internal cstring null_terminate(Arena *arena, String8 *buffer)
 
 internal String8 remove_null_terminator(Arena *arena, String8 c)
 {
-	assert_true(arena);
+	d_assert(arena);
 	if((c.size > 0) && (c.data[c.size - 1] == '\0')) {
 		String8 chopped = {c.data, c.size - 1};
 		return chopped;

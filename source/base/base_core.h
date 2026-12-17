@@ -153,7 +153,7 @@ struct LogList {
 #define BASE_FORCE_TAIL [[gnu::musttail]]
 #endif
 
-#define assert_true(expression)   \
+#define d_assert(expression)   \
 do {                     \
 if(!(expression)) { \
 breakpoint();    \
@@ -167,7 +167,7 @@ do {                                                                          \
 if(!(expression)) {                                                      \
 print("%s | %s:%d: %s", __FUNCTION__, __FILE__, __LINE__, #expression); \
 print(__VA_ARGS__);                                                     \
-assert_true(false);                                                        \
+d_assert(false);                                                        \
 }                                                                         \
 } while (0)
 

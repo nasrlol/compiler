@@ -127,8 +127,8 @@ internal void mt_lexer_tokenize(void *raw)
 
 internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 {
-	assert_true(buffer.size);
-	assert_true(!str8_is_empty(&buffer));
+	d_assert(buffer.size);
+	d_assert(!str8_is_empty(&buffer));
 	
 	TokenList *list = push_struct_zero(arena, TokenList);
 	String8 local_buffer = push_string8(arena, buffer.size);

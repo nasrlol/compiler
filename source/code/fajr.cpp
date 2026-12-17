@@ -133,7 +133,7 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 			}
 			scratch_end(&scratch);
 			
-			assert_true(word_length != 0);
+			d_assert(word_length != 0);
 			
 			String8 word   = push_string8(arena, word_length);
 			word           = str8_create_substr(&buffer, 0, word_length);
@@ -183,7 +183,7 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 				
 				scratch_end(&scratch);
 				
-				assert_true(value_length != 0);
+				d_assert(value_length != 0);
 				String8 substring = push_string8(arena, value_length);
 				substring = str8_create_substr(&buffer, import_offset + 1, value_length);
 				directive_value = substring;
@@ -193,7 +193,7 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 			while(cstring_is_whitespace(*buffer.data)) { buffer = str8_chop_left(buffer, 1); }
 			String8Node *directive_value_node = push_struct(arena, String8Node);
 			*directive_value_node = to_string8_node(directive_value);
-			assert_true(str8_list_push_node(directive_values, directive_value_node));
+			d_assert(str8_list_push_node(directive_values, directive_value_node));
 		}
 		else if(str8_is_empty(&directive_word))
 		{
@@ -360,7 +360,7 @@ int main(int argc, char **argv)
 			else if(str8_is_match(str8_get_file_extension(argument), str8("jr")))
 			{
 				source_path = argument;
-				assert_true(source_path.size != 0);
+				d_assert(source_path.size != 0);
 #if 0 // pretty sure we dont care about this because we handle this later
 				Module *module = make_module(arena, argument, str8_zero());
 				modules_push_new(modules, module);
@@ -433,7 +433,7 @@ int main(int argc, char **argv)
 	u64 thread_idx = 0;
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
 	{
-		assert_true(args);
+		d_assert(args);
 		args[thread_idx].arena     = scratch_start(arena);
 		args[thread_idx].buffer    = module->buffer;
 		args[thread_idx].result    = push_struct_zero(arena, TokenList);
@@ -444,7 +444,7 @@ int main(int argc, char **argv)
 	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
 	{
 		b32 ok = thread_join(module_threads[thread_idx]);
-		assert_true(ok);
+		d_assert(ok);
 		module->token_list = args[thread_idx].result;
 	}
 	

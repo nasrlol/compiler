@@ -1,7 +1,7 @@
 internal void *
 arena_alloc(Arena *arena, u64 size, b32 zero)
 {
-	assert_true(arena);
+	d_assert(arena);
 	
 	Arena *block   = arena->current;
 	u64    aligned = align(block->current_position, arena_align);

@@ -138,7 +138,7 @@ internal MemStack *stack_resize_align(MemStack *stack, void *pointer, u64 old_si
 
 internal MemStack *arena_to_stack(Arena *arena, u64 requested_size)
 {
-	assert_true(arena);
+	d_assert(arena);
 	
 	MemStack *stack  = push_struct(arena, MemStack);
 	u8       *buffer = push_array(arena, u8, requested_size);

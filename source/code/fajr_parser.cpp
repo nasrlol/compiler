@@ -30,7 +30,7 @@ internal void adopt_ast_node(Ast *ast, AstNode *node)
 // TODO: do we want a reference or copy of the token we are working on?
 internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 {
-	assert_true(list);
+	d_assert(list);
 	Ast      *ast = push_struct(arena, Ast);
 	MemStack *stack;
 	stack = arena_to_stack(arena, MiB(10));

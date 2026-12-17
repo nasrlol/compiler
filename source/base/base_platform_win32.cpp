@@ -60,7 +60,7 @@ internal void win32_handle_error(Arena *arena, DWORD error)
 
 internal u64 safe_truncate_64(u64 value)
 {
-	assert_true(value <= (u64)~0);
+	d_assert(value <= (u64)~0);
 	return (u64)value;
 }
 
