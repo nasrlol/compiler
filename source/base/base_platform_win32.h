@@ -5,47 +5,40 @@
 #define STDOUT 1
 #define STDERR 2
 
-//- Shared libraries
-internal void *win32_load_library();
-internal void  win32_library_get_proc();
 
-//- File I/O
-internal b32         win32_file_exists(u8 *path);
-internal b32         win32_file_write(String8 data, String8 path);
-internal String8     win32_file_load(Arena *arena, String8 file);
-internal String8List win32_open_dir(Arena *arena, String8 *original_path); // TODO: ...
+#if COMPILER_MSVC
+#define PRINTF_FMT  _Printf_format_string_
+#define PRINTF_FUNC(fmt_idx, arg_idx)
+#else
+#define PRINTF_FMT
+#define PRINTF_FUNC(fmt_idx, arg_idx) __attribute__((format(printf, fmt_idx, arg_idx)))
+#endif
 
-internal b32  win32_os_exit();
-internal void win32_handle_error(Arena *arena, DWORD error);
-internal u64  safe_truncate_64(u64 value);
-
-internal void win32_log(String8List messages);
+internal void                 *win32_load_library();
+internal void                 win32_library_get_proc();
+internal b32                  win32_file_exists(u8 *path);
+internal b32                  win32_file_write(String8 data, String8 path);
+internal String8              win32_file_load(Arena *arena, String8 file);
+internal String8List          win32_open_dir(Arena *arena, String8 *original_path); // TODO: ...
+internal b32                  win32_os_exit();
+internal void                 win32_handle_error(Arena *arena, DWORD error);
+internal u64                  safe_truncate_64(u64 value);
+internal void                 win32_log(String8List messages);
+internal void                 win32_logf(PRINTF_FMT const char *fmt,...) PRINTF_FUNC(1, 2);
 
 #define FileLoad(arena, path) win32_file_load(arena, path)
 #define FileWrite(data, path) win32_file_write(data, path)
-#define FileExists(path) win32_file_exists(path)
-#define Win32FileExists(path) win32_file_exists(path)
-#define DirLoad(arena, path) win32_open_dir(arena, original_path);
+#define FileExists(path)      win32_file_exists(Aren, apath)
+#define DirLoad(arena, path)  win32_open_dir(arena, original_path)
+#define OSExit(code)          win32_os_exit()
+#define Log(...)              win32_logf(__VA_ARGS__)
+#define LogStr8(message)      Log(Str8Fmt, Str8Arg(message))
+#define LogBacktrace
 
-#define OSExit(code) win32_os_exit()
 
-#if COMPILER_GCC || COMPILER_CLANG
-
-#define PRINTF_FORMAT(fmt, args) __attribute__((format(printf, fmt, args)))
-internal void win32_logf(const char *fmt, ...) PRINTF_FORMAT;
-
-#elif COMPILER_MSVC
-internal void win32_logf(_Printf_format_string_ const char *fmt, ...);
-
-#define Log(fmt, ...) win32_logf(fmt, ##__VA_ARGS__)
-
-#endif // COMPILER_GCC || COMPILER_CLANG
-
-//- Entrypoint
 #if COMPILER_MSVC
 #pragma warning(disable : 28251) // disabled the annotations warning that are defined in winbase.h
-#define ENTRYPOINT(hinstance, prev_instance, cmd_line, show_cmd) \
-int WINAPI WinMain(hinstance, prev_instance, cmd_line, show_cmd)
-#endif // COMPIPILER_MSVC DISABLE WARNING
+#define ENTRYPOINT() int WINAPI WinMain(hinstance, prev_instance, cmd_line, show_cmd)
+#endif
 
 #endif

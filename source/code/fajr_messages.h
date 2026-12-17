@@ -4,8 +4,8 @@
 global_variable String8List *errors;
 global_variable String8List *warnings;
 
-internal void WARN(String8List *warning_list);
-internal void ERROR(String8List *error_list);
+internal void error(String8List *warning_list);
+internal void error(String8List *error_list);
 
 #define PUSH_WARNING(message) _PUSH_WARNING(global_arena, warnings, message)
 #define PUSH_ERROR(message) _PUSH_ERROR(global_arena, errors, message)
@@ -31,7 +31,7 @@ Log(panic_message);  \
 breakpoint();        \
 } while (0);
 
-#endif //-
+#endif
 
 #define _PUSH_ERROR(global_arena, error_list, message)          \
 do {                                                        \
@@ -82,4 +82,4 @@ internal void error(Arena *arena, String8List *error_list)
 	LogStr8(big_buffer);
 }
 
-#endif // MESSAGES_H
+#endif

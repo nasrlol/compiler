@@ -1,5 +1,5 @@
-#ifndef COMPILER_H
-#define COMPILER_H
+#ifndef FAJR_H
+#define FAJR_H
 
 global_variable b32 import_chasing = false;
 
@@ -30,4 +30,4 @@ ReadOnly Module nil_module = {
 	.owner            = &nil_module,
 };
 
-#endif // COMPILER_H
+#endif

@@ -158,3 +158,40 @@ build.sh:3: build.sh only does `exec build-notify ./compile.sh` -> fails on mach
 ~ api
 -- str8_list api design needs rewriting. i dont like the way we push stuff at the moment
 -- converting to a str8_node is such a hassle
+
+
+
+
+
+
+-----------------
+
+note:
+
+What the profiler reads now
+
+base_profile_arm.h reads cntvct_el0. That's the Arm generic timer, not a cycle counter. On Apple Silicon it ticks at a fixed rate (cntfrq_el0, 24 MHz on these chips), whatever the core's clock is doing. It's a good wall clock, but it isn't cycles, and one tick is far coarser than a cycle.
+
+Why it isn't simple on Apple
+
+On standard Arm cores you'd read PMCCNTR_EL0, the architectural cycle counter. Apple doesn't implement that standard PMU. It has its own, with implementation-defined registers. Apple's XNU kernel source describes it: PMC0 is a fixed cycle counter, PMC1 counts instructions, and PMC2+ are configurable (XNU monotonic_arm64.c). On macOS the usual route is Apple's private kperf framework, which needs root (darwin-kperf).
+
+What has been done on Linux
+
+- perf works. Marc Zyngier wrote the apple_m1_cpu_pmu driver, using information from the Asahi project plus experimentation. It maps perf's generic "cycles" and "instructions" onto PMC0 and PMC1 (driver source, 2022 discussion). One caveat from that thread: there's no official description of these events, so how closely "cycles" matches Linux's definition is unverified.
+- I tried it on squirtle. It's an M2 on kernel 7.3.8, with apple_avalanche_pmu (P-cores) and apple_blizzard_pmu (E-cores). perf stat -e cycles,instructions on a small shell loop counted 505,629,879 cycles in 0.168 s, which is about 3 GHz. It works with perf_event_paranoid=2, so no root is needed to count your own process in user mode.
+- Virtual machines get it too. In 2025 Oliver Upton's series added standard PMUv3 emulation for KVM guests on Apple Silicon, limited to a cycle counter and one event counter (v2 cover letter, v3).
+
+Not done: a direct mrs from userspace
+
+Linux has a path for reading counters from userspace without a syscall: the perf_user_access sysctl plus an mrs instruction (kernel docs). But it's written for the standard Arm PMU. squirtle doesn't even have /proc/sys/kernel/perf_user_access.
+
+The hardware seems to allow it, though. XNU defines a user-access bit, bit 30 of PMCR0 (PMCR0_USEREN), and PMCR1 has per-counter enable bits for user mode, which the Linux driver already sets (XNU kpc.c, 32-bit EL0 patch). I found no upstream work enabling PMCR0_USEREN so userspace can read PMC0 directly. Whether that bit also allows reading the counter values, and not just the configuration, isn't confirmed. That needs testing on the hardware.
+
+What I'd do for your profiler
+
+- Cycles now: call perf_event_open with PERF_COUNT_HW_CPU_CYCLES once at startup, then read() the file descriptor at the start and end of a region. It costs a syscall per read, which is fine for timing functions or phases but too heavy for a few instructions. Pin the thread to one core type (for example with taskset), because P-cores and E-cores are separate PMUs. You can see this in the <not counted> line for apple_blizzard_pmu in the squirtle output above.
+- Keep cntvct_el0 for wall-clock time.
+- For the post: a small kernel module or patch that sets PMCR0_USEREN, plus a test of whether an mrs from userspace then returns cycles. That would be new work, and it would fill the empty "In writing ..." draft with something nobody else has written up.
+
+Cogitated for 1m 7s · done 3:31 PM

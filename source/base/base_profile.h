@@ -7,4 +7,4 @@ struct Profile {
 	f32 start, end;
 };
 
-#endif // BASE_PROFILE_H
+#endif

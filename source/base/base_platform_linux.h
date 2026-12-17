@@ -75,7 +75,7 @@ internal void linux_log_with_args_nl(const char *format, ...);
 #define OSExit(code) Unused(code)
 #define Log(...) ((void)0)
 #define LogStr8(message) ((void)0)
-#endif // disable comments when debug mode is disabled
+#endif
 
 //- Entrypoint
 

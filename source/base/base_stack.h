@@ -36,4 +36,4 @@ internal MemStack *arena_to_stack(Arena *arena, u64 requested_size);
 #define StackPop(stack, pointer) stack_pop(stack, pointer)
 #define StackClear(stack) stack_clear(stack)
 
-#endif // BASE_STACK_H
+#endif

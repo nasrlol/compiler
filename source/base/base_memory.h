@@ -1,6 +1,10 @@
 #ifndef BASE_MEMORY_H
 #define BASE_MEMORY_H
 
+// TODO: address sanitizer on windows?
+
+#if PLATFORM_LINUX
+
 //- asan
 
 // Marks memory region [addr, addr+size) as unaddressable.
@@ -30,6 +34,8 @@ void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
 #define ASAN_UNPOISON_MEMORY_REGION(addr, size) ((void)(addr), (void)(size))
 #endif
 
+#endif
+
 //- helper functions
 
 #define KiB(n) (((u64)(n)) << 10)
@@ -39,4 +45,5 @@ void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
 internal b32 is_pow(umm x);
 internal u64 align(u64 pointer, umm alignment);
 
-#endif // BASE_MEMORY_H
+
+#endif

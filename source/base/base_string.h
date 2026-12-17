@@ -330,4 +330,4 @@ for(String8 *it = (array).v; it < (array).v + (array).count; ++it)
 
 
 
-#endif /* BASE_STRING_H */
+#endif

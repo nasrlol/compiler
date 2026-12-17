@@ -41,20 +41,34 @@ enum TokenType: u32
 	
 };
 
-typedef enum Keyword : u32
-{
-	Keyword_None,
-	Keyword_Struct,
-	Keyword_While,
-	Keyword_Return,
-	Keyword_For,
-	Keyword_Import,
-	Keyword_Switch,
-	Keyword_Case,
-	Keyword_Defer,
-	Keyword_Enum
-} Keyword ;
+#define KEYWORD_LIST(action)  \
+action(None,   "")             \
+action(Struct, "struct")       \
+action(While,  "while")        \
+action(Return, "return")       \
+action(For,    "for")          \
+action(Import, "import")       \
+action(Switch, "switch")       \
+action(Case,   "case")         \
+action(Defer,  "defer")        \
+action(Enum,   "enum")
 
+#define MAKE_ENUM(name, string) Keyword_##name,
+#define MAKE_STRING(name, string) str8(string),
+
+enum Keyword : u32
+{
+	KEYWORD_LIST(MAKE_ENUM)
+		Keyword_Count,
+};
+
+global_variable String8 reserved_words[] = {
+	
+	KEYWORD_LIST(MAKE_STRING)
+};
+
+
+static_assert(ArrayCount(reserved_words) == Keyword_Count);
 
 struct Token
 {
@@ -88,38 +102,8 @@ struct TokenList
 
 // TODO: refactor first to root or something
 #define FOR_TOKEN_NODE(name, list, nil) \
-for(__typeof__((list->first)) name= (list)->first; name != NULL && name != (nil); name = name->next)
+for(decltype((list->first)) name= (list)->first; name != NULL && name != (nil); name = name->next)
 
-global_variable String8 reserved_words[] =
-{
-	[Keyword_None]   = str8(""),
-	[Keyword_Struct] = str8("struct"),
-	[Keyword_While]  = str8("while"),
-	[Keyword_Return] = str8("return"),
-	[Keyword_For]    = str8("for"),
-	[Keyword_Import] = str8("import"),
-	[Keyword_Switch] = str8("switch"),
-	[Keyword_Case]   = str8("case"),
-	[Keyword_Defer]  = str8("defer"),
-	[Keyword_Enum]   = str8("enum"),
-};
-
-ReadOnly global_variable String8 operators[] = {
-	[TokenType_None]               = str8(""),
-	[TokenType_Double_Equal]       = str8("=="),
-	[TokenType_Not_Equal]          = str8("!="),
-	[TokenType_Greater_Equal]      = str8("<="),
-	[TokenType_Lesser_Equal]       = str8(">="),
-	[TokenType_Plus_Equal]         = str8("+="),
-	[TokenType_Minus_Equal]        = str8("-="),
-	[TokenType_Star_Equal]         = str8("*="),
-	[TokenType_Slash_Equal]        = str8("/="),
-	[TokenType_Right_Shift]        = str8("<<"),
-	[TokenType_Left_Shift]         = str8(">>"),
-	[TokenType_Double_Ampersand]   = str8("&&"),
-	[TokenType_Double_Pipe]        = str8("||"),
-	[TokenType_Arrow]              = str8("->"),
-};
 
 // multithreading
 typedef struct LexArg LexArg;
@@ -130,11 +114,8 @@ struct LexArg
 	TokenList     *result;
 };
 
-
-
-
 ReadOnly global_variable Token nil_token = {};
 ReadOnly global_variable TokenNode nil_token_node = {};
 ReadOnly global_variable TokenList nil_token_list = {};
 
-#endif // LEXER_H
+#endif

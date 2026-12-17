@@ -94,13 +94,13 @@
 #define ReadOnly __attribute__((section("__TEXT,__const")))
 #else
 #define ReadOnly __attribute__((section(".const")))
-#endif // PLATFORM_APPLE
+#endif
 
 #endif
 
-//-
+//- stdlib
 
-#define Fmt(buffer,size, fmt, ...) snprintf(buffer, size, fmt, __VA_ARGS__)
+#define Fmt(buffer, size, fmt, ...) snprintf(buffer, size, fmt, __VA_ARGS__)
 
 
 //- types
@@ -174,4 +174,4 @@ Assert(false);                                                        \
 
 #define to_int(value) (value - '0')
 
-#endif //  BASE_CORE_H
+#endif

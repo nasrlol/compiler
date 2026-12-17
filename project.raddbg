@@ -3,7 +3,7 @@
 name: compiler
 target:
 {
-  executable: "build/compiler"
+  executable: "build/fajr"
   working_directory: "../compiler"
   label: compiler
 }
@@ -21,7 +21,7 @@ watch_pin:
 watch_pin:
 {
   expression: nil_token_node
-  source_location: "source/code/lexer.h:103:1"
+  source_location: "source/code/fajr_lexer.h:103:1"
 }
 target:
 {
@@ -30,7 +30,7 @@ target:
 }
 target:
 {
-  executable: "build/compiler"
+  executable: "build/fajr"
   label: "compiler with arguments"
   entry_point: main
   working_directory: tests
@@ -40,12 +40,12 @@ target:
 watch_pin:
 {
   expression: import_offset
-  source_location: "source/code/compiler.cpp:104:1"
+  source_location: "source/code/fajr.cpp:104:1"
 }
 watch_pin:
 {
   expression: substring
-  source_location: "source/code/compiler.cpp:130:1"
+  source_location: "source/code/fajr.cpp:130:1"
 }
 type_view:
 {

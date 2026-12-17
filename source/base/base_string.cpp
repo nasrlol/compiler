@@ -44,7 +44,7 @@ internal void str8_trim_left(String8 *buffer)
 internal void str16_trim_left(String16 *buffer)
 {
 	u64 index = 0;
-	while (cstring_is_whitespace(buffer->data[index])) {
+	while (cstring_is_whitespace((u8)buffer->data[index])) {
 		++index;
 	}
 	

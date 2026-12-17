@@ -14,3 +14,4 @@ CppProperties.json
 /compiler.nativecodeanalysis.xml
 /compiler.obj
 /.session.4coder
+/preprocessed.cpp

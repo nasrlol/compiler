@@ -1,21 +1,21 @@
 
-internal void
-#if COMPILER_GCC || COMPILER_CLANG
-win32_logf(const char *fmt, ...) PRINTF_FORMAT
-#elif COMPILER_MSVC
-win32_logf(_Printf_format_string_ const char *fmt, ...)
-#endif
+internal void win32_logf(const char *fmt, ...)
 {
-	char    buffer[4096];
+	char buffer[4096];
 	va_list args;
 	va_start(args, fmt);
 	int len = vsnprintf(buffer, sizeof(buffer), fmt, args);
 	va_end(args);
 	
 	if(len < 0)
+	{
 		return;
+	}
+	
 	if((u64)len >= sizeof(buffer))
+	{
 		len = sizeof(buffer) - 1;
+	}
 	
 	HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
 	DWORD  written       = 0;
@@ -64,9 +64,9 @@ internal u64 safe_truncate_64(u64 value)
 	return (u64)value;
 }
 
-internal b32 win32_file_exists(u8 *path)
+internal b32 win32_file_exists(String8 path)
 {
-	DWORD attributes = GetFileAttributesA((LPCSTR)path);
+	DWORD attributes = GetFileAttributesA((LPCSTR)path.data);
 	return ((attributes != INVALID_FILE_ATTRIBUTES) && !(attributes & FILE_ATTRIBUTE_DIRECTORY));
 }
 

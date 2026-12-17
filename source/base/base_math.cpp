@@ -1,4 +1,4 @@
-internal inline f32 normalize_vec2(Vec2 point)
+internal inline f64 normalize_vec2(Vec2 point)
 {
 	return sqrt((point.x * point.x) + (point.y * point.y));
 }
@@ -11,7 +11,7 @@ internal b32 intersect_segment_2d(Vec2 a, Vec2 b)
 	return false;
 }
 
-internal inline s32 dot(Vec2 a, Vec2 b)
+internal inline f32 dot(Vec2 a, Vec2 b)
 {
 	return (a.x * b.x) + (a.y * b.y);
 }

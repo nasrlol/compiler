@@ -9,7 +9,7 @@
 #define PLATFORM_WINDOWS 1
 #else
 #error Unsupported platform
-#endif // platform definitions
+#endif
 
 #ifndef PLATFORM_APPLE
 #define PLATFORM_APPLE 0
@@ -39,11 +39,14 @@
 #include <pthread.h>
 
 
-
 #elif PLATFORM_WINDOWS
 #define _WIN32_WINNT 0x0601
+
+#define DWIN32_LEAN_AND_MEAN
+#define DNOMINMAX
+
 #include <windows.h>
-#endif // PLATFORM_LINUX - PLATFORM_WINDOWS
+#endif
 
 //-
 #include <time.h>
@@ -112,4 +115,4 @@
 
 #include "base_rand.cpp"
 
-#endif // BASE_INCLUDE_H
+#endif

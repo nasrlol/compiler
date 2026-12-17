@@ -17,6 +17,8 @@ blacklist_patterns = {
 };
 
 paths = {
+	{ ".", .relative = true, .recursive = false, },
+	{ "./tests", .relative = true, .recursive = true, },
 	{ "./source/code", .relative = true, .recursive = true, },
 	{ "./source/base", .relative = true, .recursive = true, },
 };
@@ -35,6 +37,7 @@ load_paths = {
 
 commands = {
 	.build = {
+		.win              = "build.bat",
 		.linux            = "build-notify ./build.sh",
 		.mac              = "./build.sh",
 		.out              = "*compilation*",
@@ -43,8 +46,16 @@ commands = {
 		.cursor_at_end    = true,
 	},
 	.run = {
-		.linux            = "./build/compiler --source=../tests/main.jr",
-		.mac              = "./build/compiler",
+		.win              = "build\\fajr.exe --source=tests/main.jr",
+		.linux            = "./build/fajr --source=../tests/main.jr",
+		.mac              = "./build/fajr",
+		.out              = "*compilation*",
+		.footer_panel     = false,
+		.save_dirty_files = true,
+		.cursor_at_end    = true,
+	},
+	.ep = {
+		.win              = "ep.bat",
 		.out              = "*compilation*",
 		.footer_panel     = false,
 		.save_dirty_files = true,
@@ -55,4 +66,5 @@ commands = {
 fkey_command = {
 	.F1 = "build",
 	.F2 = "run",
+	.F3 = "ep",
 };

@@ -49,4 +49,4 @@ if(node->field == NULL || !is_ast_node_nil(node)) \
 node->field = &nil_ast_node;
 
 
-#endif // EDITOR_PARSER_H
+#endif

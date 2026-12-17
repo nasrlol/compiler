@@ -1,7 +1,8 @@
-typedef __u128 __u128;
 
 #if ARCH_ARM
 #include <arm_neon.h>
+
+typedef __u128 __u128;
 
 #define u8x16 uint8x16_t
 
@@ -14,6 +15,7 @@ internal void neon_compare_u8(u8 *a,u8 *b) { }
 #if COMPILER_MSVC
 #include <intrin.h>
 #endif
+
 
 internal u32 simd_ctz32(u32 x) {
 #if COMPILER_MSVC
@@ -46,4 +48,4 @@ internal u64 simd_find_byte(u8 *data, u64 size, u8 byte) {
 	return size;
 }
 
-#endif // ARCH
+#endif

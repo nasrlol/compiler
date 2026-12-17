@@ -16,4 +16,4 @@ struct ThreadStart {
 };
 
 
-#endif // BASE_THREAD_H
+#endif

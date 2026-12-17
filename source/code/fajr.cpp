@@ -1,13 +1,12 @@
 #include "base/base_include.h"
 
-#include "lexer.h"
-#include "compiler.h"
-#include "messages.h"
-#include "parse_table.h"
-#include "parser.h"
-
-#include "lexer.cpp"
-#include "parser.cpp"
+#include "fajr_lexer.h"
+#include "fajr.h"
+#include "fajr_messages.h"
+#include "fajr_parse_table.h"
+#include "fajr_parser.h"
+#include "fajr_lexer.cpp"
+#include "fajr_parser.cpp"
 
 template <typename T>
 internal T *peek_forward_rec(T *node, s32 steps) {
@@ -37,9 +36,8 @@ internal Module *make_module(Arena *arena, String8 name, Module *owner)
 		str8_copy(&new_module->owner->file_name, &owner->file_name);
 	}
 	
-	
 	if(owner->file_name.size != 0) str8_copy(&new_module->owner->file_name, &owner->file_name);
-	if(name.size       != 0) str8_copy(&new_module->file_name, &name);
+	if(name.size != 0) str8_copy(&new_module->file_name, &name);
 	
 	return new_module;
 }
@@ -306,7 +304,7 @@ internal b32 module_list_contains(ModuleList *modules, String8 file_name)
     return false;
 }
 
-ENTRYPOINT(argc, argv)
+int main(int argc, char **argv)
 {
     Arena *arena = ArenaCreate(MiB(64));
     AssertLog(arena, "Failed to allocate memory");
