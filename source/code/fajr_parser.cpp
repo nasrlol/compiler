@@ -9,7 +9,7 @@ internal b32 is_nil_ast_node(AstNode *node)
 
 internal void handle_binary_expression(TokenNode *token_node, AstNode *new_node, Ast *ast)
 {
-	new_node->type             = AstNodeType::Binary;
+	new_node->type             = AstNodeType_Binary;
 	AstNode *current_ast_node = ast->current;
 	ast->current->first        = current_ast_node;
 	// TODO: ...
@@ -55,14 +55,14 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 			case TokenType::TokenType_Identifier: {
 				if(is_nil_ast_node(ast->current)) {
 					ast->current       = new_node;
-					ast->current->type = AstNodeType::IdentExpr;
+					ast->current->type = AstNodeType_IdentExpr;
 				}
 			} break;
 			
 			case TokenType::TokenType_Keyword: {
 				if(is_nil_ast_node(ast->current->first) &&
-				   ast->current->type == AstNodeType::Literal) {
-					new_node->type = AstNodeType::Assignment;
+				   ast->current->type == AstNodeType_Literal) {
+					new_node->type = AstNodeType_Assignment;
 					ast->current   = new_node;
 				}
 			} break;
@@ -70,8 +70,8 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 			// TODO: or do we mark this as an expression and evaluate it later?
 			// this can be taken as a value or parameter
 			case TokenType::TokenType_Number: {
-				if(ast->current->type == AstNodeType::Function ||
-				   ast->current->type == AstNodeType::IdentExpr) {
+				if(ast->current->type == AstNodeType_Function ||
+				   ast->current->type == AstNodeType_IdentExpr) {
 				}
 			} break;
 			

@@ -3,12 +3,12 @@
 
 // typedef enum AstNodeType AstNodeType;
 enum AstNodeType {
-	Literal,
-	IdentExpr, // TODO: evaluate this in an expression pass
-	Binary,
-	Assignment,
-	Return,
-	Function,
+	AstNodeType_Literal,
+	AstNodeType_IdentExpr, // TODO: evaluate this in an expression pass
+	AstNodeType_Binary,
+	AstNodeType_Assignment,
+	AstNodeType_Return,
+	AstNodeType_Function,
 };
 
 typedef struct AstNode AstNode;
