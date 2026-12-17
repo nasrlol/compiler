@@ -63,7 +63,7 @@ internal void report_warning(Arena *arena, String8List *warning_list)
 		str8_append(&big_buffer, current->value);
 		str8_append(&big_buffer, str8("\n"));
 	}
-	log_str8(big_buffer);
+	print_str8(big_buffer);
 }
 
 internal void report_error(Arena *arena, String8List *error_list)
@@ -79,7 +79,7 @@ internal void report_error(Arena *arena, String8List *error_list)
 		str8_append(&big_buffer, current->value);
 		str8_append(&big_buffer, str8("\n"));
 	}
-	log_str8(big_buffer);
+	print_str8(big_buffer);
 }
 
 #endif
