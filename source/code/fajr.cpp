@@ -180,7 +180,6 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 					}
 				}
 				
-				
 				scratch_end(&scratch);
 				
 				d_assert(value_length != 0);
@@ -197,8 +196,8 @@ internal String8List *handle_directives(Arena *arena, String8 buffer, String8 di
 		}
 		else if(str8_is_empty(&directive_word))
 		{
-			print("Error:" Str8Fmt, str8_arg(directive_word));
-			panic("Pound sign was found but no directive defined.");
+			print("Error: {}", directive_word);
+			assert_log(0, "Pound sign was found but no directive defined.");
 		}
 		found_marker = str8_find(&buffer, 0, directive_marker, &marker_offset);
 		
@@ -235,6 +234,10 @@ internal String8 build_path(Arena *arena, String8 source_dir, String8 name, b32 
 	
     if(relative) {
 		source_dir = str8("./");
+		if(str8_starts_with(name, str8("./")))
+		{
+			name = str8_chop_left(name, 2);
+		}
     }
 	
     result = str8_insert(arena, source_dir, name, source_dir.size);
@@ -262,16 +265,16 @@ internal String8 strip_file_name_from_path(Arena *arena, String8 path)
 internal void help()
 {
 	print("No parameters passed. The compiler will search for the entry point "
-		"and use it as the compilation target.\n"
-		"\n"
-		"Usage:\n"
-		"  help [--source=<file>] [--include=<directory>] [--output=<file>]\n"
-		"\n"
-		"Options:\n"
-		"  --source=<file>          Specify the source file (e.g. example.jr).\n"
-		"  --include=<directory>    Include a directory and recursively compile its source files.\n"
-		"  --output=<file>          Specify the output executable (e.g. example.exe).\n"
-		);
+		  "and use it as the compilation target.\n"
+		  "\n"
+		  "Usage:\n"
+		  "  help [--source=<file>] [--include=<directory>] [--output=<file>]\n"
+		  "\n"
+		  "Options:\n"
+		  "  --source=<file>          Specify the source file (e.g. example.jr).\n"
+		  "  --include=<directory>    Include a directory and recursively compile its source files.\n"
+		  "  --output=<file>          Specify the output executable (e.g. example.exe).\n"
+		  );
 }
 
 internal String8 get_directory_from_path(String8 path)
@@ -309,7 +312,7 @@ int main(int argc, char **argv)
     Arena *arena = arena_create(MiB(64));
     assert_log(arena, "Failed to allocate memory");
 	
-    LogBacktrace;
+    backtrace;
 	
     String8     source_path          = {};
     ModuleList  *modules             = push_struct(arena, ModuleList);
@@ -336,7 +339,7 @@ int main(int argc, char **argv)
 					if(++index < 9) argument = str8(argv[++index]);
 					else
 					{
-						print("no file passed to %s!", argument);
+						print("no file passed to {}!", argument);
 						help();
 						return 1;
 					}
@@ -373,7 +376,7 @@ int main(int argc, char **argv)
 				source_path = consume_param(arena, argument, str8("="));
 				if(source_path.size == 0 || !file_exists(arena, source_path))
 				{
-					print("%s not recognized", argument);
+					print("{} not recognized", argument);
 					help();
 					return 1;
 				}

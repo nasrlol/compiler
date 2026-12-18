@@ -12,7 +12,7 @@ internal void lexer_debug_str8_diff(TokenList *list, Arena *arena, u64 diff_size
     unused(debug_log);
     mem_cpy(&debug_log, &buffer, buffer.size);
     debug_log.size = diff_size;
-    print("call: %s \t" Str8Fmt, function_name, str8_arg(debug_log));
+    print("call: {} \t{}", function_name, debug_log);
     scratch_end(&scratch);
 }
 #if 0

@@ -88,7 +88,7 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 			
 			case TokenType::TokenType_Param: {
 				if(node->first->token->type != (enum TokenType)'{') {
-					print("Error: '}' does not match an opening '{'");
+					print("Error: '}}' does not match an opening '{{'");
 				} else {
 					Token *brace_token  = push_struct(arena, Token);
 					tree->current->last = node;

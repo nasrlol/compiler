@@ -50,6 +50,7 @@ arena_pop_to(Arena *arena, u64 pos)
 		block = previous;
 	}
 	
+	d_assert(block != NULL); // NOTE: never null, tells /analyze the loop above only walks to non null blocks
 	arena->current = block;
 	
 	u64 local_position         = pos - block->block_position;

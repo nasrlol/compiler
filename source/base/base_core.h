@@ -98,11 +98,6 @@
 
 #endif
 
-//- stdlib
-
-#define fmt(buffer, size, fmt, ...) snprintf(buffer, size, fmt, __VA_ARGS__)
-
-
 //- types
 
 typedef uint64_t u64;
@@ -165,8 +160,8 @@ trap();          \
 #define assert_log(expression, ...)                                                \
 do {                                                                          \
 if(!(expression)) {                                                      \
-print("%s | %s:%d: %s", __FUNCTION__, __FILE__, __LINE__, #expression); \
-print(__VA_ARGS__);                                                     \
+print("{} | {}:{}: {}\n", __FUNCTION__, __FILE__, __LINE__, #expression); \
+print(__VA_ARGS__); print("\n");                                                     \
 d_assert(false);                                                        \
 }                                                                         \
 } while (0)

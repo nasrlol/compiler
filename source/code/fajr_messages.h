@@ -16,9 +16,9 @@ internal void report_error(Arena *arena, String8List *error_list);
 do {                                          \
 print(panic_message "\n"                    \
 "panic information: \n" \
-"function:\t%s\n"       \
-"file:\t\t%s\n"          \
-"line:\t\t%d",\
+"function:\t{}\n"       \
+"file:\t\t{}\n"          \
+"line:\t\t{}",\
 __PRETTY_FUNCTION__, __FILE_NAME__, __LINE__);              \
 os_exit(0);                                \
 } while (0);
@@ -63,7 +63,7 @@ internal void report_warning(Arena *arena, String8List *warning_list)
 		str8_append(&big_buffer, current->value);
 		str8_append(&big_buffer, str8("\n"));
 	}
-	print_str8(big_buffer);
+	print("{}", big_buffer);
 }
 
 internal void report_error(Arena *arena, String8List *error_list)
@@ -79,7 +79,7 @@ internal void report_error(Arena *arena, String8List *error_list)
 		str8_append(&big_buffer, current->value);
 		str8_append(&big_buffer, str8("\n"));
 	}
-	print_str8(big_buffer);
+	print("{}", big_buffer);
 }
 
 #endif

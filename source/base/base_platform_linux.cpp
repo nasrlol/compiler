@@ -19,7 +19,7 @@ internal void linux_sig_handler(int signal)
 		char out[COUNT] = {0};
 		char loc[COUNT] = {0};
 		if(fgets(out, array_count(out), f) && fgets(loc, array_count(loc), f)) {
-			print("backtrace %s\t%s", out, loc);
+			print("backtrace {}\t{}", out, loc);
 		}
 		pclose(f);
 	}
@@ -60,7 +60,7 @@ internal SharedLibrary linux_load_shared_library(Arena *arena, String8 path)
     SharedLibrary lib  = {0};
     ScratchArena scratch = scratch_start(arena);
     void *data = dlopen(null_terminate(scratch.arena, &path), RTLD_LAZY | RTLD_LOCAL);
-    assert_log(data, "failed to load shared object " Str8Fmt, path); // Assert and print the error that get's reported to dlerror
+    assert_log(data, "failed to load shared object {}", path); // Assert and print the error that get's reported to dlerror
     scratch_end(&scratch);
     lib.mem = data;
     return lib;
@@ -69,14 +69,14 @@ internal SharedLibrary linux_load_shared_library(Arena *arena, String8 path)
 internal void *linux_shared_library_get_proc_from_name(SharedLibrary *library, const char *name)
 {
     void *symbol = dlsym(library->mem, name);
-    assert_log(symbol, "failed to load symbol %s: %s", name, dlerror());
+    assert_log(symbol, "failed to load symbol {}: {}", name, dlerror());
     return symbol;
 }
 
 internal int linux_shared_library_close(SharedLibrary *library)
 {
     int result = dlclose(library->mem);
-    assert_log(result == 0, "failed to close the library: %s", dlerror());
+    assert_log(result == 0, "failed to close the library: {}", dlerror());
     library->mem = NULL;
 	
     return result;
@@ -131,7 +131,7 @@ internal String8 linux_file_load(Arena *arena, String8 path)
     s32 file = open(null_terminated_path, O_RDONLY);
     scratch_end(&scratch);
     if(file == -1) {
-        print("File was not loaded: " Str8Fmt "", str8_arg(path));
+        print("File was not loaded: {}", path);
         return str8_zero();
     }
 	
@@ -185,16 +185,6 @@ internal b32 linux_file_write(String8 data, String8 path)
     close(file);
     return true;
 }
-internal void linux_log_with_args(const char *format, ...)
-{
-    va_list arguments;
-    va_start(arguments, format);
-    vprintf(format, arguments);
-	putc('\n', stdout);
-    fflush(stdout);
-    va_end(arguments);
-}
-
 internal String8 linux_read_self(Arena *arena) {
     char exe_path[PATH_MAX] = {};
 	u64 length = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
@@ -211,7 +201,7 @@ internal String8List *linux_open_dir(Arena *arena, String8 *path)
     cstring      cpath   = null_terminate(scratch.arena, path);
     DIR         *dir     = opendir(cpath);
     if(!dir) {
-        print("opendir(%s) failed", cpath);
+        print("opendir({}) failed", cpath);
     }
     scratch_end(&scratch);
 	

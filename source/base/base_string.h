@@ -305,8 +305,6 @@ internal b32 is_nil_str32_node(String32Node *a);
 #pragma GCC diagnostic pop
 #endif
 
-#define Str8Fmt "%.*s"
-#define str8_arg(buffer) (int)((buffer).size), (char *)((buffer).data)
 
 //- arrays
 

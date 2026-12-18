@@ -12,6 +12,8 @@ CppProperties.json
 /compiler.10x
 .clang-format
 /compiler.nativecodeanalysis.xml
+/fajr.nativecodeanalysis.xml
 /compiler.obj
+/fajr.obj
 /.session.4coder
 /preprocessed.cpp

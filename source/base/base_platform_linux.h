@@ -55,26 +55,18 @@ internal s64  linux_log(int fd, const void *buf, u64 count);
 internal void linux_log_with_args(const char *format, ...);
 internal void linux_log_with_args_nl(const char *format, ...);
 
-
 #define file_load(arena, path) linux_file_load(arena, path)
 #define file_write(data, path) linux_file_write(data, path)
 #define file_exists(arena,  path) linux_file_exists(arena, path)
 #define open_dir(arena, path) linux_open_dir(arena, path)
 #define read_self(arena) linux_read_self(arena)
 #define file_delete(arena, path) linux_delete_file(arena, path)
-
-#define LogBacktrace   signal(SIGSEGV, linux_sig_handler); signal(SIGTRAP, linux_sig_handler)
-
-
+#define backtrace signal(SIGSEGV, linux_sig_handler); signal(SIGTRAP, linux_sig_handler)
 
 #if DEBUG
 #define os_exit(code) _exit(code)
-#define print(...) linux_log_with_args(__VA_ARGS__)
-#define print_str8(message) print(Str8Fmt, str8_arg(message))
 #else
 #define os_exit(code) unused(code)
-#define print(...) ((void)0)
-#define print_str8(message) ((void)0)
 #endif
 
 //- Entrypoint

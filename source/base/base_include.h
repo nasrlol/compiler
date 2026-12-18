@@ -64,6 +64,7 @@
 #include "base_arena.h"
 #include "base_stack.h"
 #include "base_string.h"
+#include "base_fmt.h"
 #include "base_thread.h"
 #include "base_math.h"
 #include "base_profile.h"
@@ -71,7 +72,6 @@
 #if PLATFORM_LINUX
 #include "base_arena_linux.h"
 #include "base_stack_linux.h"
-#include "base_thread_linux.h"
 #include "base_platform_linux.h"
 #elif PLATFORM_WINDOWS
 #include "base_arena_win32.h"
@@ -91,6 +91,7 @@
 #include "base_arena.cpp"
 #include "base_stack.cpp"
 #include "base_string.cpp"
+#include "base_fmt.cpp"
 #include "base_math.cpp"
 #include "base_simd.cpp"
 
@@ -102,6 +103,7 @@
 #elif PLATFORM_WINDOWS
 #include "base_arena_win32.cpp"
 #include "base_stack_win32.cpp"
+#include "base_thread_win32.cpp"
 #include "base_platform_win32.cpp"
 #endif
 

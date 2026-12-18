@@ -1,11 +1,6 @@
 #ifndef BASE_MATH_H
 #define BASE_MATH_H
 
-#define vec2(x, y)        \
-Vec2                  \
-{                     \
-(f32) x, (f32)y   \
-}
 
 typedef struct Vec2 Vec2;
 struct Vec2 {
@@ -17,6 +12,7 @@ struct Vec3 {
 	f32 x, y, z;
 };
 
+#define vec2(x, y) Vec2{ (f32) x, (f32)y }
 
 internal inline f64 normalize_vec2(Vec2 point);
 internal b32        intersect_segment_2d(Vec2 a, Vec2 b);

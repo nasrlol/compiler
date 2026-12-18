@@ -1,41 +1,3 @@
-
-internal void win32_logf(const char *fmt, ...)
-{
-	char buffer[4096];
-	va_list args;
-	va_start(args, fmt);
-	int len = vsnprintf(buffer, sizeof(buffer), fmt, args);
-	va_end(args);
-	
-	if(len < 0)
-	{
-		return;
-	}
-	
-	if((u64)len >= sizeof(buffer))
-	{
-		len = sizeof(buffer) - 1;
-	}
-	
-	HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
-	DWORD  written       = 0;
-	WriteConsoleA(handle_stdout, buffer, (DWORD)len, &written, NULL);
-}
-
-internal void win32_log(String8List messages)
-{
-	HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
-	u64    count         = 0;
-	for(String8Node *node = messages.first; count < messages.count; node = node->next) {
-		DWORD written = 0;
-		WriteConsoleA(handle_stdout, node->value.data, (DWORD)(node->value.size), &written, NULL);
-		++count;
-	}
-}
-
-// exit win32
-// returns a boolean. i don't know what to do with the boolean if it fails hahahahhaa
-// not like you can exit hahahahaha0
 internal b32 win32_os_exit()
 {
 	ExitProcess(0);
@@ -53,8 +15,8 @@ internal void win32_handle_error(Arena *arena, DWORD error)
 								   NULL, error_result, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
 								   (LPTSTR)&error_buffer.data, 255, NULL);
 	
-	print("Error code: %lu\n", error_result);
-	print("Error formatted message: %.*s\n", str8_arg(error_buffer));
+	print("Error code: {}\n", error_result);
+	print("Error formatted message: {}\n", error_buffer);
 	scratch_end(&scratch);
 }
 
@@ -64,9 +26,13 @@ internal u64 safe_truncate_64(u64 value)
 	return (u64)value;
 }
 
-internal b32 win32_file_exists(String8 path)
+internal b32 win32_file_exists(Arena *arena, String8 path)
 {
-	DWORD attributes = GetFileAttributesA((LPCSTR)path.data);
+	ScratchArena scratch    = scratch_start(arena);
+	cstring      cpath      = null_terminate(scratch.arena, &path);
+	DWORD        attributes = GetFileAttributesA(cpath);
+	scratch_end(&scratch);
+	
 	return ((attributes != INVALID_FILE_ATTRIBUTES) && !(attributes & FILE_ATTRIBUTE_DIRECTORY));
 }
 
@@ -98,7 +64,7 @@ internal String8 win32_file_load(Arena *arena, String8 file)
 		CreateFileA((LPCSTR)file.data, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
 	
 	if(file_handle == INVALID_HANDLE_VALUE) {
-		print("Failed to open file\n");
+		print("Failed to open file {}\n", file);
 		return result;
 	}
 	
