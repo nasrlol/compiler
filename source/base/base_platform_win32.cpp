@@ -1,3 +1,22 @@
+internal String8 get_current_directory(Arena *arena)
+{
+	DWORD size = GetCurrentDirectoryA(0, NULL);
+	if(!size)
+	{
+		return {};
+	}
+	
+	String8 result = push_string8(arena, size);
+	DWORD length = GetCurrentDirectoryA(size, (char *)result.data);
+    if(!length || length >= size)
+	{
+		return {};
+	}
+	
+    result.size = length;
+    return result;
+}
+
 internal b32 win32_os_exit()
 {
 	ExitProcess(0);

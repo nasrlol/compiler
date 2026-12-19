@@ -1,3 +1,16 @@
+internal String8 get_current_directory(Arena *arena)
+{
+    String8 result = push_string8(arena, PATH_MAX);
+	
+    if(!getcwd((char *)result.data, PATH_MAX))
+	{
+        return {};
+	}
+	
+    result.size = str8((char *)result.data).size;
+    return result;
+}
+
 
 internal void linux_sig_handler(int signal)
 {
@@ -12,7 +25,7 @@ internal void linux_sig_handler(int signal)
 		
 		char cmd[COUNT] = {0};
 		u64 address = (u64)((u8 *)buffer[index] - (u8 *)map->l_addr) - 1;
-		fmt(cmd, sizeof(cmd), "llvm-symbolizer -f -e %s 0x%lx", info.dli_fname, address);
+		snprintf(cmd, sizeof(cmd), "llvm-symbolizer -f -e %s 0x%lx", info.dli_fname, address);
 		
 		FILE *f = popen(cmd, "r");
 		if(!f) continue;
@@ -228,4 +241,3 @@ internal String8List *linux_open_dir(Arena *arena, String8 *path)
     closedir(dir);
     return files_list;
 }
-

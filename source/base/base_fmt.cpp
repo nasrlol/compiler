@@ -1,5 +1,4 @@
-
-
+//- overloading argument builder
 internal FmtArg fmt_arg(long long v)
 {
 	FmtArg arg    = {};
@@ -18,10 +17,33 @@ internal FmtArg fmt_arg(unsigned long long v)
 	return arg;
 }
 
-internal FmtArg fmt_arg(int v)           { FmtArg arg = fmt_arg((long long)v);          arg.byte_size = sizeof(v); return arg; }
-internal FmtArg fmt_arg(long v)          { FmtArg arg = fmt_arg((long long)v);          arg.byte_size = sizeof(v); return arg; }
-internal FmtArg fmt_arg(unsigned int v)  { FmtArg arg = fmt_arg((unsigned long long)v); arg.byte_size = sizeof(v); return arg; }
-internal FmtArg fmt_arg(unsigned long v) { FmtArg arg = fmt_arg((unsigned long long)v); arg.byte_size = sizeof(v); return arg; }
+internal FmtArg fmt_arg(int v)
+{
+	FmtArg arg = fmt_arg((long long)v);
+	arg.byte_size = sizeof(v);
+	return arg;
+}
+
+internal FmtArg fmt_arg(long v)
+{
+	FmtArg arg = fmt_arg((long long)v);
+	arg.byte_size = sizeof(v);
+	return arg;
+}
+
+internal FmtArg fmt_arg(unsigned int v)
+{
+	FmtArg arg = fmt_arg((unsigned long long)v);
+	arg.byte_size = sizeof(v);
+	return arg;
+}
+
+internal FmtArg fmt_arg(unsigned long v)
+{
+	FmtArg arg = fmt_arg((unsigned long long)v);
+	arg.byte_size = sizeof(v);
+	return arg;
+}
 
 internal FmtArg fmt_arg(double v)
 {
@@ -68,7 +90,7 @@ internal FmtArg fmt_arg(void *v)
 	return arg;
 }
 
-//- writer
+//- overloading writer
 
 internal void fmt_put(FmtWriter *writer, u8 c)
 {
@@ -126,6 +148,8 @@ internal void fmt_put(FmtWriter *writer, s64 value)
 		fmt_put(writer, (u64)value, 10);
 	}
 }
+
+//-
 
 internal u64 fmt_mask_to_size(u64 value, u8 byte_size)
 {

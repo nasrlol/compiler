@@ -131,9 +131,10 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 	d_assert(!str8_is_empty(&buffer));
 	
 	TokenList *list = push_struct_zero(arena, TokenList);
+	u64 new_lines = 1;
 	String8 local_buffer = push_string8(arena, buffer.size);
-	BufferProperties p = {};
 	str8_copy(&local_buffer, &buffer);
+	u64 index = 0;
 	
 	while(local_buffer.size != 0)
 	{
@@ -146,7 +147,7 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 		{
 			if(is_newline)
 			{
-				p.newlines += 1;
+				new_lines += 1;
 			}
 			local_buffer = str8_chop_left(local_buffer, 1);
 			continue;
@@ -164,8 +165,10 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 				Keyword k = lexer_lexeme_is_keyword(lexeme);
 				// NOTE: Fixed,  eventhough its not a keyword its always an identifier of some sort
 				{
-					node->token->keyword = k;
-					node->token->value   = lexeme;
+					node->token->keyword       = k;
+					node->token->value         = lexeme;
+					node->buffer_index         = index; // TODO: there is a bug with this one and it should be more like position relative to the new line
+					node->token->line          = new_lines;
 					lexer_push_token_node_token_list(list, node);
 				}
 			}
@@ -183,6 +186,7 @@ internal TokenList *lexer_tokenize(Arena *arena, String8 buffer)
 		}
 		
 		local_buffer = str8_chop_left(local_buffer, chop_size);
+		index        += 1;
 		
 	}
 	

@@ -61,7 +61,7 @@ internal void linux_log_with_args_nl(const char *format, ...);
 #define open_dir(arena, path) linux_open_dir(arena, path)
 #define read_self(arena) linux_read_self(arena)
 #define file_delete(arena, path) linux_delete_file(arena, path)
-#define backtrace signal(SIGSEGV, linux_sig_handler); signal(SIGTRAP, linux_sig_handler)
+#define install_signal_handlers signal(SIGSEGV, linux_sig_handler); signal(SIGTRAP, linux_sig_handler)
 
 #if DEBUG
 #define os_exit(code) _exit(code)

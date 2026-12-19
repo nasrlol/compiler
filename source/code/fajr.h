@@ -12,7 +12,7 @@ struct Module {
 	Module        *owner;
 	String8       buffer;
 	String8       directory;
-	
+	Ast           *ast;
 };
 
 typedef struct ModuleList ModuleList;
@@ -27,7 +27,8 @@ ReadOnly Module nil_module = {
 	.token_list            = &nil_token_list,
 	.next                  = &nil_module,
 	.prev                  = &nil_module,
-	.owner            = &nil_module,
+	.owner                 = &nil_module,
+	.ast                   = &nil_ast,
 };
 
 #endif

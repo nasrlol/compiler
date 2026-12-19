@@ -31,7 +31,7 @@ internal void                 win32_logf(PRINTF_FMT const char *fmt,...) PRINTF_
 #define file_exists(arena, path) win32_file_exists(arena, path)
 #define dir_load(arena, path)   win32_open_dir(arena, path)
 #define os_exit(code)           win32_os_exit()
-#define backtrace // TODO: i don't know if we have a windows implementation for this
+#define install_signal_handlers // TODO: i don't know if we have a windows implementation for this
 
 
 #if COMPILER_MSVC

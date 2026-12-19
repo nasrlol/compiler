@@ -1,10 +1,11 @@
 #include "base/base_include.h"
 
 #include "fajr_lexer.h"
+#include "fajr_parser.h"
+
 #include "fajr.h"
 #include "fajr_messages.h"
 #include "fajr_parse_table.h"
-#include "fajr_parser.h"
 #include "fajr_lexer.cpp"
 #include "fajr_parser.cpp"
 
@@ -293,7 +294,10 @@ internal Module *handle_module_if_possible(Arena *arena, String8 source_path)
 	Module *module         = push_struct_zero(arena, Module);
 	
 	module->directory      = get_directory_from_path(source_path);
+#if 0
 	module->file_name      = str8_chop_left(source_path, module->directory.size);
+#endif
+	module->file_name      = source_path;
 	
 	module->owner          = &nil_module;
 	return module;
@@ -312,7 +316,7 @@ int main(int argc, char **argv)
     Arena *arena = arena_create(MiB(64));
     assert_log(arena, "Failed to allocate memory");
 	
-    backtrace;
+    install_signal_handlers;
 	
     String8     source_path          = {};
     ModuleList  *modules             = push_struct(arena, ModuleList);
@@ -396,7 +400,10 @@ int main(int argc, char **argv)
 	}
 	
     
-	String8 dir = strip_file_name_from_path(arena, str8(argv[0]));
+#if 0
+	String8 dir = strip_file_name_from_path(arena, get_current_directory(arena));
+#endif
+	String8 dir = get_current_directory(arena);
 	
 	// handle target module first before the rest
 	{
@@ -429,27 +436,62 @@ int main(int argc, char **argv)
 		}
 	}
 	
+	//-
+	
 	u64    count           = modules->count;
 	Thread *module_threads = push_array_zero(arena, Thread, count);
-	LexArg *args           = push_array_zero(arena, LexArg, count);
 	
-	u64 thread_idx = 0;
-	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
-	{
-		d_assert(args);
-		args[thread_idx].arena     = scratch_start(arena);
-		args[thread_idx].buffer    = module->buffer;
-		args[thread_idx].result    = push_struct_zero(arena, TokenList);
-		module_threads[thread_idx] = thread_launch(arena, mt_lexer_tokenize,  &args[thread_idx]);
+	
+	
+	
+	{ //- lexer
+		LexArg *args           = push_array_zero(arena, LexArg, count);
+		u64 thread_idx = 0;
+		
+		for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
+		{
+			d_assert(args);
+			args[thread_idx].arena     = scratch_start(arena);
+			args[thread_idx].buffer    = module->buffer;
+			args[thread_idx].result    = push_struct_zero(arena, TokenList);
+			module_threads[thread_idx] = thread_launch(arena, mt_lexer_tokenize, &args[thread_idx]);
+		}
+		
+		thread_idx = 0;
+		for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
+		{
+			b32 ok = thread_join(module_threads[thread_idx]);
+			d_assert(ok);
+			module->token_list = args[thread_idx].result;
+		}
 	}
 	
-	thread_idx = 0;
-	for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
-	{
-		b32 ok = thread_join(module_threads[thread_idx]);
-		d_assert(ok);
-		module->token_list = args[thread_idx].result;
+	{ //- parser
+		
+		AstArg *args = push_array_zero(arena, AstArg, count);
+		u64 thread_idx = 0;
+		
+		for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
+		{
+			d_assert(args);
+			
+			args[thread_idx].arena     = scratch_start(arena);
+			args[thread_idx].list      = module->token_list;
+			args[thread_idx].result    = push_struct_zero(arena, Ast);
+			module_threads[thread_idx] = thread_launch(arena, mt_parse_tokens, &args[thread_idx]);
+		}
+		
+		thread_idx = 0;
+		
+		for(Module *module = modules->root; !is_nil_module(module); module = module->next, ++thread_idx)
+		{
+			b32 ok = thread_join(module_threads[thread_idx]);
+			d_assert(ok);
+			module->ast = args[thread_idx].result;
+		}
 	}
+	
+	print("{}\n", modules->count);
 	
 	return 0;
 	

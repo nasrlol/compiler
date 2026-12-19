@@ -27,8 +27,23 @@ internal void adopt_ast_node(Ast *ast, AstNode *node)
 	ast->current->next = node;
 }
 
+typedef struct AstArg AstArg;
+struct AstArg
+{
+	ScratchArena  arena;
+	TokenList     *list;
+	Ast           *result;
+};
+
+internal Ast *parse_tokens(Arena *arena, TokenList *list);
+internal void mt_parse_tokens(void *raw)
+{
+	AstArg *arg = (AstArg *)raw;
+	arg->result = parse_tokens(arg->arena.arena, arg->list);
+}
+
 // TODO: do we want a reference or copy of the token we are working on?
-internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
+internal Ast *parse_tokens(Arena *arena, TokenList *list)
 {
 	d_assert(list);
 	Ast      *ast = push_struct(arena, Ast);
@@ -46,10 +61,7 @@ internal Ast *parse_tokenized_tree(Arena *arena, TokenList *list)
 			return NULL;
 		}
 		
-		fill_ast_node_field_with_nil_node(new_node, first);
-		fill_ast_node_field_with_nil_node(new_node, last);
-		fill_ast_node_field_with_nil_node(new_node, parent);
-		fill_ast_node_field_with_nil_node(new_node, next);
+		new_node = &nil_ast_node;
 		
 		switch (token_node->token->type) {
 			case TokenType::TokenType_Identifier: {

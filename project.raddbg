@@ -1,4 +1,4 @@
-// raddbg 0.9.30 project file
+// raddbg 0.9.29 project file
 
 name: compiler
 target:
@@ -33,9 +33,9 @@ target:
   executable: "build/fajr"
   label: "compiler with arguments"
   entry_point: main
-  working_directory: tests
+  working_directory: "../compiler"
   enabled: 1
-  arguments: "--source=main.jr"
+  arguments: "--source=./tests/main.jr"
 }
 watch_pin:
 {

@@ -39,14 +39,4 @@ ReadOnly global_variable Ast nil_ast = {
 	&nil_ast_node, // current
 };
 
-#define peek_forward(node, type, nil_node)                          \
-for(;(node) && (node) != &(nil_node); (node) = (node)->next)  \
-if((node)->token->type == (type))                              \
-break;
-
-#define fill_ast_node_field_with_nil_node(node, field)       \
-if(node->field == NULL || !is_nil_ast_node(node)) \
-node->field = &nil_ast_node;
-
-
 #endif

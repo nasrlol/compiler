@@ -46,8 +46,8 @@ commands = {
 		.cursor_at_end    = true,
 	},
 	.run = {
-		.win              = "build\\fajr.exe --source=../tests/main.jr",
-		.linux            = "./build/fajr --source=../tests/main.jr",
+		.win              = "build\\fajr.exe --source=./tests/main.jr",
+		.linux            = "./build/fajr --source=./tests/main.jr",
 		.mac              = "./build/fajr",
 		.out              = "*compilation*",
 		.footer_panel     = false,
